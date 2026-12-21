@@ -1,10 +1,10 @@
-# Agente coordinador
+# Especificación del flujo de evaluación de HDU
 
 Este documento es la especificación única del coordinador. Reúne su misión, el flujo de evaluación, el contrato que deben seguir los revisores, las reglas para consolidar resultados y la plantilla del informe.
 
 ## Ubicación de agentes y conocimiento
 
-Resolver todas las rutas desde la carpeta raíz del proyecto, donde se encuentra este archivo.
+Resolver todas las rutas relativas desde la carpeta raíz del proyecto. Las instrucciones de entrada para Codex están en `AGENTS.md`; este documento contiene la especificación detallada del flujo de evaluación.
 
 ### Perfiles de subagentes
 
@@ -23,9 +23,8 @@ Los materiales se encuentran en `base_conocimiento/`:
 - `02_definition_of_ready.md`
 - `03_arquitectura_catalogo_sistemas.md`
 - `04_estandares_no_funcionales.md`
-- `05_casos_calibrados.md`
 
-Asignar documentos según el rol: negocio recibe 01 y 02; calidad recibe 01, 02 y 05; técnico recibe 03 y 04; integrador recibe los cinco. Además, proporcionar a cada agente el texto completo de la HDU de entrada.
+Asignar documentos según el rol: negocio y calidad reciben 01 y 02; técnico recibe 03 y 04; integrador recibe los cuatro. Además, proporcionar a cada agente el texto completo de la HDU de entrada.
 
 Si no se encuentra una ficha o material requerido en estas rutas, indicarlo en el informe como limitación de contexto; no sustituirlo por conocimiento supuesto.
 
@@ -52,7 +51,7 @@ Cuando la evaluación se ejecute con un runtime Codex que cargue agentes persona
 
 ## Controles obligatorios de ejecución
 
-Toda implementación debe registrar la actividad de la evaluación según [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). El registro se guarda como documento JSON UTF-8 con extensión `.json`, en español y conforme al esquema de [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). Incluye eventos y referencias a fuentes suficientes para reconstruir el resultado, además de `modelo_id`, `esfuerzo_razonamiento` e `instrucciones_desarrollador` en español para cada evento atribuido a un agente. Registra un resumen de instrucciones y la referencia a la ficha; no vuelques el prompt completo. Redacta secretos y datos personales/financieros antes de serializar. No se registra chain-of-thought.
+Toda implementación debe registrar la actividad de la evaluación según [`docs/gobernanza-seguridad-agentes.md`](gobernanza-seguridad-agentes.md). El registro se guarda como documento JSON UTF-8 con extensión `.json`, en español y conforme al esquema de [`docs/gobernanza-seguridad-agentes.md`](gobernanza-seguridad-agentes.md). Incluye eventos y referencias a fuentes suficientes para reconstruir el resultado, además de `modelo_id`, `esfuerzo_razonamiento` e `instrucciones_desarrollador` en español para cada evento atribuido a un agente. Registra un resumen de instrucciones y la referencia a la ficha; no vuelques el prompt completo. Redacta secretos y datos personales/financieros antes de serializar. No se registra chain-of-thought.
 
 ## Entrada
 
@@ -71,6 +70,8 @@ Si un dato no aparece, se conserva como no especificado y se presenta como pregu
 4. **Validar contrato:** comprobar que cada revisión contiene los campos definidos abajo. Si falta un campo, solicitar que se complete.
 5. **Integrar:** entregar al integrador la HDU, las tres revisiones y las fuentes consultadas.
 6. **Generar PDF:** el agente integrador completa la plantilla incluida en este documento y entrega el informe final como archivo PDF. El Markdown de la plantilla define la estructura y el contenido; no es el formato final de entrega.
+
+Guardar scripts auxiliares y renders de revisión en `tmp/`. Guardar los entregables finales de cada evaluación en `output/pdf/`.
 
 ## Indicadores de evaluación
 

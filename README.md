@@ -31,26 +31,26 @@ El integrador no debe inventar evidencia. Si los revisores discrepan, presenta l
 2. **Cargar conocimiento:** los agentes consultan los materiales asignados en `base_conocimiento/` como base de referencia para evaluar la HDU.
 3. **Revisión paralela:** los agentes 1, 2 y 3 revisan la misma entrada y devuelven hallazgos estructurados con evidencia, impacto, severidad y preguntas de aclaración cuando la HDU tenga vacíos.
 4. **Consolidar:** el agente 4 agrupa duplicados, detecta contradicciones y resuelve el estado de cada indicador. Un hallazgo crítico sin resolver no puede desaparecer por agregación.
-5. **Emitir informe:** generar el PDF legible definido por el coordinador. Incluir fecha, versión de la HDU, fuentes consultadas y limitaciones detectadas.
+5. **Emitir informe:** generar el PDF legible definido en `docs/especificaciones.md`. Incluir fecha, versión de la HDU, fuentes consultadas y limitaciones detectadas.
 6. **Revisión humana:** negocio/PO valida, corrige o rechaza observaciones. La especificación actual no define una función de persistencia de estas decisiones; si se requiere guardar resoluciones para calibración, debe incorporarse al runtime.
 
 ## Estructura del sistema
 
-La especificación del sistema y los perfiles Codex están versionados en el repositorio. El [coordinador](coordinador.md) define el flujo, el contrato de revisión y el informe final en PDF. Los cuatro perfiles con instrucciones y configuración de modelo están en [`.codex/agents/`](.codex/agents/); los límites multiagente del proyecto, en [`.codex/config.toml`](.codex/config.toml). La estructura general está en [`docs/architecture.md`](docs/architecture.md).
+La especificación del sistema y los perfiles Codex están versionados en el repositorio. [`AGENTS.md`](AGENTS.md) es la entrada de instrucciones persistentes que Codex carga para este proyecto; [`docs/especificaciones.md`](docs/especificaciones.md) contiene el proceso detallado, el contrato de revisión, las reglas de consolidación y la plantilla del informe PDF. Los cuatro perfiles de agente están en [`.codex/agents/`](.codex/agents/); la configuración multiagente del proyecto, en [`.codex/config.toml`](.codex/config.toml). La estructura general está en [`docs/estructura-multiagente.md`](docs/estructura-multiagente.md).
 
 El registro de auditoría JSON en archivo `.json`, incluido el modelo usado por cada agente, está especificado en [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). El repositorio contiene la especificación documental; la futura aplicación deberá implementar y conectar el registro antes de considerarlo operativo.
 
 ## Cómo ejecutar una evaluación en Codex
 
-1. Abre un runtime Codex que admita agentes personalizados en la carpeta raíz del proyecto y confía la configuración del repositorio. Así Codex podrá cargar `.codex/config.toml` y `.codex/agents/*.toml`, junto con `coordinador.md`, `base_conocimiento/` y `docs/`.
-2. Adjunta al mensaje la HDU completa como archivo Markdown (`.md`). También puedes pegar el texto completo en el mensaje si no tienes un archivo. Indica el ID de la HDU si no aparece claramente en el documento.
-3. Usa un prompt de ejecución como este:
+1. Abre Codex en la carpeta raíz del repositorio y confía la configuración del proyecto. Codex carga `AGENTS.md`; los perfiles `.codex/agents/*.toml` y `.codex/config.toml` habilitan la delegación y fijan el límite de agentes en paralelo.
+2. Identifica la HDU que quieres evaluar. Si está en el repositorio, indica su ruta relativa; si viene de fuera, adjunta el Markdown completo. Incluye la versión o fecha si no aparece claramente en el documento.
+3. Solicita la evaluación. Por ejemplo:
 
 ```text
-Ejecuta el flujo definido en coordinador.md para evaluar la HDU Markdown adjunta.
+Evalúa `hdus_ejemplos/HDU-007-pagar-cuota-credito-hipotecario.md` siguiendo `AGENTS.md` y `docs/especificaciones.md`.
 ```
 
-El coordinador y los documentos del proyecto definen el proceso; la HDU adjunta es el objeto de evaluación. La especificación describe el flujo y los formatos de salida; por sí sola no instala ni configura un runtime automático.
+`AGENTS.md` guía el comportamiento de Codex en el repositorio y remite al proceso detallado en `docs/especificaciones.md`. La HDU indicada o adjunta es el objeto de evaluación. Los documentos describen el flujo y los formatos de salida; por sí solos no instalan ni configuran un runtime automático.
 
 ## Indicadores y semáforo
 
@@ -61,7 +61,7 @@ Evaluar cada indicador con uno de estos estados, acompañado siempre de una expl
 - 🔴 **No cumple / bloqueante:** falta un elemento esencial, hay contradicción o riesgo alto que impide considerar la HDU lista.
 - ⚪ **No evaluable:** faltan datos o el indicador no aplica; explicar cuál de las dos condiciones se cumple.
 
-Los indicadores canónicos están definidos en [`coordinador.md`](coordinador.md):
+Los indicadores canónicos están definidos en [`docs/especificaciones.md`](docs/especificaciones.md):
 
 1. Valor y objetivo de negocio.
 2. Usuario, segmento, canal y alcance.
@@ -83,7 +83,7 @@ No calcular el resultado por promedio. Un indicador rojo no se compensa con verd
 
 ## Contrato de salida de cada agente
 
-Cada revisión debe devolver los campos definidos en el contrato YAML de [`coordinador.md`](coordinador.md): `agent_id`, `summary`, `findings` y `questions`. Cada hallazgo incluye indicador, estado, severidad, resumen, evidencia, fuente, impacto, pregunta y recomendación. Un ejemplo abreviado:
+Cada revisión debe devolver los campos definidos en el contrato YAML de [`docs/especificaciones.md`](docs/especificaciones.md): `agent_id`, `summary`, `findings` y `questions`. Cada hallazgo incluye indicador, estado, severidad, resumen, evidencia, fuente, impacto, pregunta y recomendación. Un ejemplo abreviado:
 
 ```yaml
 agent_id: tecnico
@@ -106,21 +106,19 @@ Estados internos: `pass`, `partial`, `fail`, `not_evaluable`, `not_applicable`. 
 
 ## Informe final
 
-La plantilla canónica, las secciones requeridas y los requisitos de paginación están en [`coordinador.md`](coordinador.md). El entregable de evaluación es PDF; la estructura Markdown de la plantilla no sustituye ese formato. Cada semáforo debe seguir siendo legible sin depender solo del color.
+La plantilla canónica, las secciones requeridas y los requisitos de paginación están en [`docs/especificaciones.md`](docs/especificaciones.md). El entregable de evaluación es PDF; la estructura Markdown de la plantilla no sustituye ese formato. Cada semáforo debe seguir siendo legible sin depender solo del color.
 
 ## Base de conocimiento de los agentes
 
-Los agentes toman estos cinco materiales como fuente de referencia para sus evaluaciones:
+Los agentes toman estos cuatro materiales como fuente de referencia para sus evaluaciones:
 
 1. **Plantilla y estándar de HDU:** campos obligatorios, criterios aceptables y convenciones vigentes para las HDU de Bci.
 2. **Criterios de aceptación/Definition of Ready:** qué condiciones hacen que una historia esté lista y cuáles son bloqueantes.
 3. **Arquitectura y catálogo de sistemas:** diagramas, APIs, fuentes de verdad, restricciones y dependencias conocidas.
 4. **Estándares no funcionales:** seguridad, privacidad, rendimiento, disponibilidad, accesibilidad y observabilidad que aplican al producto.
-5. **Casos calibrados:** HDU históricas aceptadas/rechazadas y la razón, con datos sensibles eliminados.
+Los fragmentos consultados conservan título, versión/fecha, dueño, sección/página y texto fuente. Cada agente recupera el material pertinente a su función: negocio y calidad consultan la plantilla HDU y Definition of Ready; técnico consulta arquitectura y estándares no funcionales; integrador consulta los cuatro materiales y aplica los indicadores y reglas de recomendación de este README.
 
-Los fragmentos consultados conservan título, versión/fecha, dueño, sección/página y texto fuente. Cada agente recupera el material pertinente a su función: negocio consulta la plantilla HDU y Definition of Ready; calidad consulta la plantilla HDU, Definition of Ready y casos calibrados; técnico consulta arquitectura y estándares no funcionales; integrador consulta los cinco materiales y aplica los indicadores y reglas de recomendación de este README.
-
-Los cinco materiales de referencia están disponibles en [`base_conocimiento/`](base_conocimiento/README.md).
+Los cuatro materiales de referencia están disponibles en [`base_conocimiento/`](base_conocimiento/README.md).
 
 ## Prácticas de calidad del sistema
 

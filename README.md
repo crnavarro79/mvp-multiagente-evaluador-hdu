@@ -21,7 +21,7 @@ El evaluador usa este contexto para clasificar la HDU y dirigir la revisión a l
 | 1. Analista de negocio bancario | Valor y alcance | Segmento (personas, pymes o empresas/corporativa), canal, perfil/rol del cliente, producto o servicio financiero, necesidad, reglas de negocio, permisos funcionales, alcance y dependencias | Hallazgos de negocio, preguntas y evaluación de valor/alcance contextualizada al segmento y producto |
 | 2. Revisor de criterios y calidad | Testabilidad | Criterios de aceptación, formato Given/When/Then cuando aplique, casos límite, flujos financieros alternos, estados, errores, ambigüedad y consistencia con la HDU | Criterios verificables, contradicciones y escenarios faltantes |
 | 3. Revisor técnico bancario | Viabilidad y arquitectura | Frontend Angular responsivo/microfrontends, BFF, microservicios de negocio, contratos, sistemas centrales y terceros; identidad, datos financieros, seguridad, resiliencia, rendimiento y observabilidad | Riesgos técnicos, impactos en componentes e integraciones, preguntas y supuestos técnicos |
-| 4. Integrador y evaluador | Consistencia global | Contrasta los resultados de los otros tres agentes, elimina duplicados, detecta conflictos, calcula estado por indicador y redacta recomendación e informe | Informe final, semáforo, bloqueos y próximos pasos |
+| 4. Integrador y evaluador | Consistencia global | Contrasta los resultados de los otros tres agentes, agrupa duplicados, detecta conflictos, resuelve el estado por indicador y redacta recomendación e informe | Informe final, semáforo, bloqueos y próximos pasos |
 
 El integrador no debe inventar evidencia. Si los revisores discrepan, presenta la discrepancia como punto de resolución en el informe. El sistema conserva qué agente produjo cada hallazgo y qué fragmento de la HDU o de la base de conocimiento lo sustenta.
 
@@ -39,6 +39,18 @@ El integrador no debe inventar evidencia. Si los revisores discrepan, presenta l
 La especificación del sistema está organizada completamente en Markdown. El [coordinador](coordinador.md) define el flujo, el contrato de revisión y el informe final en PDF. Las cuatro fichas individuales están en [`subagentes/`](subagentes/), y la estructura general en [`docs/architecture.md`](docs/architecture.md).
 
 El registro de auditoría JSON en archivo `.json` está especificado en [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). El repositorio contiene la especificación documental; la futura aplicación deberá implementar y conectar el registro antes de considerarlo operativo.
+
+## Cómo ejecutar una evaluación en Codex
+
+1. Abre Codex en la carpeta raíz de este proyecto (`poc-multiagente-trabajo`) y agrega la carpeta completa al contexto. Así estarán disponibles `coordinador.md`, las fichas de `subagentes/`, los materiales de `base_conocimiento/` y las reglas de `docs/`.
+2. Adjunta al mensaje la HDU completa como archivo Markdown (`.md`). También puedes pegar el texto completo en el mensaje si no tienes un archivo. Indica el ID de la HDU si no aparece claramente en el documento.
+3. Usa un prompt de ejecución como este:
+
+```text
+Ejecuta el flujo definido en coordinador.md para evaluar la HDU Markdown adjunta.
+```
+
+El coordinador y los documentos del proyecto definen el proceso; la HDU adjunta es el objeto de evaluación. La especificación describe el flujo y los formatos de salida; por sí sola no instala ni configura un runtime automático.
 
 ## Indicadores y semáforo
 

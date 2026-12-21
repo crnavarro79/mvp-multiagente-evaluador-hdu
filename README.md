@@ -23,7 +23,7 @@ El evaluador usa este contexto para clasificar la HDU y dirigir la revisión a l
 | 3. Revisor técnico bancario | Viabilidad y arquitectura | Frontend Angular responsivo/microfrontends, BFF, microservicios de negocio, contratos, sistemas centrales y terceros; identidad, datos financieros, seguridad, resiliencia, rendimiento y observabilidad | Riesgos técnicos, impactos en componentes e integraciones, preguntas y supuestos técnicos |
 | 4. Integrador y evaluador | Consistencia global | Contrasta los resultados de los otros tres agentes, agrupa duplicados, detecta conflictos, resuelve el estado por indicador y redacta recomendación e informe | Informe final, semáforo, bloqueos y próximos pasos |
 
-El integrador no debe inventar evidencia. Si los revisores discrepan, presenta la discrepancia como punto de resolución en el informe. El sistema conserva qué agente produjo cada hallazgo y qué fragmento de la HDU o de la base de conocimiento lo sustenta.
+El integrador no debe inventar evidencia. Si los revisores discrepan, presenta la discrepancia como punto de resolución en el informe. El contrato conserva el agente que produjo cada hallazgo y la evidencia que lo sustenta. Para optimizar costo y latencia, el runtime puede usar modelos rápidos y económicos en las tres revisiones acotadas, y reservar mayor capacidad de razonamiento para el orquestador y la integración. Las fichas documentan esta preferencia, pero la asignación real de modelos se configura en el runtime.
 
 ## Flujo
 
@@ -38,7 +38,7 @@ El integrador no debe inventar evidencia. Si los revisores discrepan, presenta l
 
 La especificación del sistema está organizada completamente en Markdown. El [coordinador](coordinador.md) define el flujo, el contrato de revisión y el informe final en PDF. Las cuatro fichas individuales están en [`subagentes/`](subagentes/), y la estructura general en [`docs/architecture.md`](docs/architecture.md).
 
-El registro de auditoría JSON en archivo `.json` está especificado en [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). El repositorio contiene la especificación documental; la futura aplicación deberá implementar y conectar el registro antes de considerarlo operativo.
+El registro de auditoría JSON en archivo `.json`, incluido el modelo usado por cada agente, está especificado en [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). El repositorio contiene la especificación documental; la futura aplicación deberá implementar y conectar el registro antes de considerarlo operativo.
 
 ## Cómo ejecutar una evaluación en Codex
 

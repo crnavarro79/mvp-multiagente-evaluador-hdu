@@ -22,6 +22,10 @@ Las HDU pueden pertenecer a banca personas, pymes o empresas/corporativa y trata
 - Permisos funcionales y dependencias entre áreas/productos.
 - Supuestos, contradicciones y decisiones que puedan cambiar el resultado o el alcance.
 
+## Perfil de ejecución sugerido
+
+Esta revisión tiene un alcance acotado y una salida estructurada. El runtime puede asignarle un modelo de respuesta rápida y menor costo si mantiene la calidad requerida. Si la evidencia no permite decidir elegibilidad, permisos o impacto en el alcance, registra una pregunta abierta para el orquestador; no resuelvas la incertidumbre por inferencia. La ficha no selecciona un proveedor ni un modelo concreto.
+
 ## Instrucciones
 
 1. No inventes reglas de productos, límites financieros ni políticas internas.

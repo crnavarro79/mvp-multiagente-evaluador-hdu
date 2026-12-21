@@ -11,6 +11,10 @@ Consolidar las revisiones de negocio, calidad y técnica en una evaluación cohe
 - Referencias de conocimiento citadas por cada agente.
 - Indicadores, semáforo y reglas de resultado en [`../coordinador.md`](../coordinador.md).
 
+## Perfil de ejecución sugerido
+
+La integración compara perspectivas, resuelve estados globales y detecta bloqueos. El runtime debe asignarle capacidad de razonamiento igual o comparable a la del orquestador. Si el runtime no dispone de esa capacidad, debe escalar al orquestador los conflictos o bloqueos críticos en vez de emitir una conclusión no sustentada. La ficha no selecciona un proveedor ni un modelo concreto.
+
 ## Instrucciones
 
 1. Agrupa duplicados sin eliminar evidencia, impacto o severidad.

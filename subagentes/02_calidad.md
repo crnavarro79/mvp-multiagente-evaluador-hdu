@@ -20,6 +20,10 @@ Evaluar si la HDU está redactada con claridad y si sus criterios permiten verif
 - Criterios de acceso, errores de dependencias y reglas de dominio cuando aplican.
 - Ambigüedad en términos como “rápido”, “correcto”, “disponible” o “en línea”.
 
+## Perfil de ejecución sugerido
+
+Esta revisión tiene un alcance acotado y una salida estructurada. El runtime puede asignarle un modelo de respuesta rápida y menor costo si mantiene la calidad requerida. Si los criterios o contratos no permiten decidir un comportamiento, registra la brecha y una pregunta para el orquestador; no inventes escenarios, rutas ni respuestas. La ficha no selecciona un proveedor ni un modelo concreto.
+
 ## Instrucciones
 
 1. No agregues escenarios que contradigan la intención de negocio.

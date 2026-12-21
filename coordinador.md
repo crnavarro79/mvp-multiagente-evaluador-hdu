@@ -33,9 +33,16 @@ Si no se encuentra una ficha o material requerido en estas rutas, indicarlo en e
 
 Coordinar la evaluación de una HDU bancaria con cuatro agentes: analista de negocio, revisor de calidad, revisor técnico e integrador. Los tres revisores analizan la misma HDU en paralelo; el integrador reúne sus conclusiones; el coordinador organiza el flujo y entrega el informe.
 
+## Jerarquía de modelos y ejecución
+
+- El orquestador debe usar un modelo con mayor capacidad de razonamiento para planificar la revisión, asignar contexto, validar contratos, supervisar la integración y emitir la recomendación global.
+- Los revisores de negocio, calidad y técnica pueden usar modelos más rápidos y económicos, siempre que cumplan el contrato y mantengan la calidad requerida. Ante incertidumbre material, deben reportar preguntas y evidencia; no completar vacíos por suposición.
+- El integrador debe usar capacidad igual o comparable a la del orquestador, porque consolida revisiones, contradicciones y bloqueos. Si el runtime no la dispone, escala al orquestador los casos que no pueda resolver con evidencia.
+- Estas fichas describen funciones y no configuran modelos. El runtime selecciona y asigna los modelos; no se fija aquí un proveedor, nombre de modelo, precio ni latencia.
+
 ## Controles obligatorios de ejecución
 
-Toda implementación debe registrar la actividad de la evaluación según [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). El registro se guarda como documento JSON UTF-8 con extensión `.json`, en español y conforme al esquema de [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). Incluye eventos y referencias a fuentes suficientes para reconstruir el resultado; redacta secretos y datos personales/financieros antes de serializar. No se registra chain-of-thought.
+Toda implementación debe registrar la actividad de la evaluación según [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). El registro se guarda como documento JSON UTF-8 con extensión `.json`, en español y conforme al esquema de [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). Incluye eventos y referencias a fuentes suficientes para reconstruir el resultado, incluido `modelo_id` en cada evento atribuido a un agente; redacta secretos y datos personales/financieros antes de serializar. No se registra chain-of-thought.
 
 ## Entrada
 
@@ -168,3 +175,4 @@ Cada hallazgo debe citar evidencia de la HDU o de una fuente de conocimiento. `s
 - Usar saltos de página para separar secciones solo cuando mejore la lectura. Evitar páginas vacías y grandes espacios sin contenido.
 - Mostrar texto e icono junto al color para que el semáforo siga siendo accesible y legible en escala de grises.
 - Incluir fuentes y alcance al final. El archivo debe incluir el ID de la HDU y una fecha en su nombre, por ejemplo: `evaluacion_HDU-001_2026-12-21.pdf`.
+

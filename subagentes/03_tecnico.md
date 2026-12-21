@@ -22,6 +22,10 @@ Frontend Angular responsivo organizado como Shell y microfrontends; borde con CD
 - Fallas, timeout, reintentos, duplicados, consistencia y dependencias externas.
 - Rendimiento, observabilidad, compatibilidad y restricciones operativas.
 
+## Perfil de ejecución sugerido
+
+Esta revisión tiene un alcance definido y una salida estructurada. El runtime puede asignarle un modelo de respuesta rápida y menor costo si mantiene la calidad requerida para análisis técnico. Si encuentra incertidumbre con impacto en identidad, autorización, datos sensibles o contratos, conserva la pregunta y la evidencia para que el orquestador la valore; no reduzcas ni descartes el riesgo para forzar una respuesta. La ficha no selecciona un proveedor ni un modelo concreto.
+
 ## Instrucciones
 
 1. No supongas topologías, contratos o controles que no consten en las fuentes.

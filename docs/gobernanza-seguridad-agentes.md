@@ -25,6 +25,7 @@ El escritor debe validar el documento al guardarlo. Las escrituras concurrentes 
 | `resultado` | cadena | Sí | Estado breve en español, por ejemplo `iniciado`, `correcto`, `fallido`, `no_lista` o `evaluacion_incompleta`. |
 | `duracion_ms` | entero no negativo o `null` | Sí | Duración medida del paso en milisegundos. `null` si no se midió; no estimarla. |
 | `instruccion` | cadena o `null` | No | Ruta/nombre y versión o hash de la ficha de rol utilizada; nunca volcar el prompt completo. |
+| `modelo_id` | cadena o `null` | Sí cuando `agente_id` no sea `null` | Identificador del modelo que ejecutó el evento, exactamente como lo expone el runtime (proveedor/modelo y versión o despliegue si están disponibles). No registrar claves, credenciales ni parámetros secretos. Si el runtime no expone el modelo, registrar `no_disponible` y una limitación/error sanitizado; no inferirlo. Permite auditar la asignación por rol y comparar calidad, costo y latencia. |
 | `fuentes` | arreglo de cadenas | No | Materiales consultados con ruta, versión y sección/localizador cuando esté disponible. No incluir el contenido completo de fuentes. |
 | `resumen` | cadena o `null` | No | Resultado factual y breve del paso, redactado sin datos personales/financieros. No incluir razonamiento privado. |
 | `artefacto` | cadena o `null` | No | Ruta relativa de un archivo generado por la ejecución. No incluir rutas con datos personales. |
@@ -60,6 +61,7 @@ Registrar el inicio y cierre de la evaluación; inicio y cierre de cada agente/p
       "tipo_evento": "revision_finalizada",
       "fecha_hora_utc": "2026-12-21T16:08:15Z",
       "agente_id": "tecnico",
+      "modelo_id": "GPT-6",
       "id_correlacion": "eval-8f3c2b",
       "resultado": "correcto",
       "duracion_ms": 1250,

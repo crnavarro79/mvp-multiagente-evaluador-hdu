@@ -2,32 +2,25 @@
 
 **Trabajo final del curso _Advanced Prompt Engineering for Generative AI_, impartido por la Universidad Adolfo Ibáñez.**
 
-Diseño de un sistema multiagente que revisa una Historia de Usuario (HDU) desde los puntos de vista de negocio y técnico, y entrega un informe consolidado, legible y trazable.
+Diseño de un sistema multiagente para evaluar Historias de Usuario (HDU) de productos y canales bancarios de Bci desde las perspectivas de negocio, calidad y tecnología, y generar un informe consolidado, legible y trazable.
 
 ## Objetivo
 
 Recibir una HDU y su contexto, detectar vacíos o riesgos antes de que llegue a desarrollo y emitir una recomendación sustentada. El sistema no reemplaza la decisión del Product Owner, negocio o arquitectura: hace explícita la evidencia disponible y lo que falta.
 
-## Contexto institucional público de Bci
+## Contexto bancario de Bci para las evaluaciones
 
-Este proyecto se basa en Bci (Banco de Crédito e Inversiones). La información corporativa pública describe a Bci como una corporación de soluciones financieras, con propósito de “atrevernos a hacer una diferencia”, visión orientada a innovación, cercanía y experiencia de clientes, y valores de integridad, respeto y excelencia. La Memoria Integrada 2024 también destaca eficiencia operacional, innovación tecnológica, administración prudente de riesgos y estándares éticos. Bci presenta ofertas para personas y empresas, con necesidades y experiencias de canal distintas.
+Las HDU pueden corresponder a distintos segmentos y canales: banca personas, pymes y empresas/corporativa, además de experiencias digitales web y móvil. El dominio incluye servicios como cuentas, tarjetas, pagos y transferencias, créditos, inversiones y servicios financieros para empresas. El canal, el perfil del cliente, el producto y los sistemas implicados cambian las reglas, los permisos, los datos y los criterios de aceptación relevantes. Este contexto se basa en las páginas de [Bci Personas](https://www.bci.cl/personas), [Bci Pyme](https://www.bci.cl/pyme) y [Bci Empresas](https://www.bci.cl/empresas/nosotros).
 
-Este contexto orienta al agente de negocio al evaluar valor para el cliente, experiencia, eficiencia y riesgos. Los cinco documentos de `conocimiento_agentes/` son la base de conocimiento organizacional que usan los agentes junto con este contexto institucional.
-
-Fuentes públicas consultadas el 21 de diciembre de 2026:
-
-- [Sobre Bci: propósito, visión, valores y perfil](https://www.bci.cl/investor-relations/informacion-corporativa/sobre-bci)
-- [Memoria Integrada Bci 2024: misión, visión, propósito y valores](https://cdn3.bci.cl/uploads/cad9b48f-1054-41c2-8520-32f3dd6dac2e/original/MEMORIA_Bci_2024_FINAL.pdf#page=8)
-- [Bci Personas](https://www.bci.cl/personas)
-- [Bci Empresas: perfil y propuesta para empresas](https://www.bci.cl/empresas/nosotros)
+El evaluador usa este contexto para clasificar la HDU y dirigir la revisión a los impactos pertinentes. No debe asumir que una regla de un segmento o producto aplica a otro: usa la HDU y los materiales de `conocimiento_agentes/` para confirmar el contexto específico.
 
 ## Agentes propuestos
 
 | Agente | Perspectiva | Qué revisa | Salida principal |
 |---|---|---|---|
-| 1. Analista de negocio | Valor y alcance | Actor/usuario, necesidad, resultado esperado, alineación con objetivo, alcance, reglas de negocio, supuestos y dependencias de negocio | Hallazgos, preguntas y evaluación de valor/alcance |
-| 2. Revisor de criterios y calidad | Testabilidad | Criterios de aceptación, formato Given/When/Then cuando aplique, casos límite, ambigüedad, consistencia entre historia y criterios, definición de terminado | Criterios verificables, contradicciones y escenarios faltantes |
-| 3. Revisor técnico | Viabilidad y arquitectura | Sistemas y datos afectados, integraciones, seguridad, privacidad, rendimiento, observabilidad, migraciones, compatibilidad, deuda técnica y dependencias | Riesgos técnicos, impactos, preguntas y supuestos técnicos |
+| 1. Analista de negocio bancario | Valor y alcance | Segmento (personas, pymes o empresas/corporativa), canal, perfil/rol del cliente, producto o servicio financiero, necesidad, reglas de negocio, permisos funcionales, alcance y dependencias | Hallazgos de negocio, preguntas y evaluación de valor/alcance contextualizada al segmento y producto |
+| 2. Revisor de criterios y calidad | Testabilidad | Criterios de aceptación, formato Given/When/Then cuando aplique, casos límite, flujos financieros alternos, estados, errores, ambigüedad y consistencia con la HDU | Criterios verificables, contradicciones y escenarios faltantes |
+| 3. Revisor técnico bancario | Viabilidad y arquitectura | Frontend Angular responsivo/microfrontends, BFF, microservicios de negocio, contratos, sistemas centrales y terceros; identidad, datos financieros, seguridad, resiliencia, rendimiento y observabilidad | Riesgos técnicos, impactos en componentes e integraciones, preguntas y supuestos técnicos |
 | 4. Integrador y evaluador | Consistencia global | Contrasta los resultados de los otros tres agentes, elimina duplicados, detecta conflictos, calcula estado por indicador y redacta recomendación e informe | Informe final, semáforo, bloqueos y próximos pasos |
 
 El integrador no debe inventar evidencia. Si los revisores discrepan, presenta la discrepancia como punto de resolución en el informe. El sistema conserva qué agente produjo cada hallazgo y qué fragmento de la HDU o de la base de conocimiento lo sustenta.

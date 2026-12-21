@@ -26,6 +26,8 @@ El escritor debe validar el documento al guardarlo. Las escrituras concurrentes 
 | `duracion_ms` | entero no negativo o `null` | Sí | Duración medida del paso en milisegundos. `null` si no se midió; no estimarla. |
 | `instruccion` | cadena o `null` | No | Ruta/nombre y versión o hash de la ficha de rol utilizada; nunca volcar el prompt completo. |
 | `modelo_id` | cadena o `null` | Sí cuando `agente_id` no sea `null` | Identificador del modelo que ejecutó el evento, exactamente como lo expone el runtime (proveedor/modelo y versión o despliegue si están disponibles). No registrar claves, credenciales ni parámetros secretos. Si el runtime no expone el modelo, registrar `no_disponible` y una limitación/error sanitizado; no inferirlo. Permite auditar la asignación por rol y comparar calidad, costo y latencia. |
+| `esfuerzo_razonamiento` | cadena o `null` | Sí cuando `agente_id` no sea `null` | Nivel de razonamiento configurado para el agente (por ejemplo `bajo`, `medio`, `alto` o `no_especificado`), expresado en español. Se toma de la asignación efectiva del runtime; no se infiere. |
+| `instrucciones_desarrollador` | cadena o `null` | Sí cuando `agente_id` no sea `null` | Resumen breve en español de la misión/instrucción aplicada y referencia a la ficha/version. No guardar el texto completo del prompt, deliberación ni contenido sensible. |
 | `fuentes` | arreglo de cadenas | No | Materiales consultados con ruta, versión y sección/localizador cuando esté disponible. No incluir el contenido completo de fuentes. |
 | `resumen` | cadena o `null` | No | Resultado factual y breve del paso, redactado sin datos personales/financieros. No incluir razonamiento privado. |
 | `artefacto` | cadena o `null` | No | Ruta relativa de un archivo generado por la ejecución. No incluir rutas con datos personales. |
@@ -62,10 +64,12 @@ Registrar el inicio y cierre de la evaluación; inicio y cierre de cada agente/p
       "fecha_hora_utc": "2026-12-21T16:08:15Z",
       "agente_id": "tecnico",
       "modelo_id": "GPT-6",
+      "esfuerzo_razonamiento": "alto",
+      "instrucciones_desarrollador": "Perfil .codex/agents/hdu-tecnico.toml: evaluar arquitectura, contratos, seguridad y operación; versión del repositorio.",
       "id_correlacion": "eval-8f3c2b",
       "resultado": "correcto",
       "duracion_ms": 1250,
-      "instruccion": "subagentes/03_tecnico.md, versión del repositorio",
+      "instruccion": ".codex/agents/hdu-tecnico.toml, versión del repositorio",
       "fuentes": ["HDU-001, criterios 04-05", "base_conocimiento/03_arquitectura_catalogo_sistemas.md, sección Recorrido de una petición"],
       "resumen": "Revisión terminada; se registraron preguntas sobre contratos y autorización.",
       "error_codigo": null
@@ -75,6 +79,8 @@ Registrar el inicio y cierre de la evaluación; inicio y cierre de cada agente/p
 ```
 
 El ejemplo usa datos ficticios y no debe copiarse como identificador real.
+
+La implementación del escritor debe completar `modelo_id`, `esfuerzo_razonamiento` e `instrucciones_desarrollador` para cada evento atribuido a un agente. Debe usar la asignación efectiva del runtime; las fichas del repositorio sirven como fuente cuando el runtime ha cargado esas fichas. Si el runtime no expone un valor, conservar `no_disponible` o `no_especificado` e indicar la limitación de forma sanitizada.
 
 ## Fallo de auditoría
 

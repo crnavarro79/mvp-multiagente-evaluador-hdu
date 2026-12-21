@@ -36,13 +36,13 @@ El integrador no debe inventar evidencia. Si los revisores discrepan, presenta l
 
 ## Estructura del sistema
 
-La especificación del sistema está organizada completamente en Markdown. El [coordinador](coordinador.md) define el flujo, el contrato de revisión y el informe final en PDF. Las cuatro fichas individuales están en [`subagentes/`](subagentes/), y la estructura general en [`docs/architecture.md`](docs/architecture.md).
+La especificación del sistema y los perfiles Codex están versionados en el repositorio. El [coordinador](coordinador.md) define el flujo, el contrato de revisión y el informe final en PDF. Los cuatro perfiles con instrucciones y configuración de modelo están en [`.codex/agents/`](.codex/agents/); los límites multiagente del proyecto, en [`.codex/config.toml`](.codex/config.toml). La estructura general está en [`docs/architecture.md`](docs/architecture.md).
 
 El registro de auditoría JSON en archivo `.json`, incluido el modelo usado por cada agente, está especificado en [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). El repositorio contiene la especificación documental; la futura aplicación deberá implementar y conectar el registro antes de considerarlo operativo.
 
 ## Cómo ejecutar una evaluación en Codex
 
-1. Abre Codex en la carpeta raíz del proyecto y agrega la carpeta completa al contexto. Así estarán disponibles `coordinador.md`, las fichas de `subagentes/`, los materiales de `base_conocimiento/` y las reglas de `docs/`.
+1. Abre un runtime Codex que admita agentes personalizados en la carpeta raíz del proyecto y confía la configuración del repositorio. Así Codex podrá cargar `.codex/config.toml` y `.codex/agents/*.toml`, junto con `coordinador.md`, `base_conocimiento/` y `docs/`.
 2. Adjunta al mensaje la HDU completa como archivo Markdown (`.md`). También puedes pegar el texto completo en el mensaje si no tienes un archivo. Indica el ID de la HDU si no aparece claramente en el documento.
 3. Usa un prompt de ejecución como este:
 

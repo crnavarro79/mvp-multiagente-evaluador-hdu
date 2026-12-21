@@ -6,14 +6,14 @@ Este documento es la especificación única del coordinador. Reúne su misión, 
 
 Resolver todas las rutas desde la carpeta raíz del proyecto, donde se encuentra este archivo.
 
-### Fichas de subagentes
+### Perfiles de subagentes
 
-- `subagentes/01_negocio.md` — Analista de negocio bancario.
-- `subagentes/02_calidad.md` — Revisor de criterios y calidad.
-- `subagentes/03_tecnico.md` — Revisor técnico bancario.
-- `subagentes/04_integrador.md` — Integrador y evaluador.
+- `.codex/agents/hdu-negocio.toml` — Analista de negocio bancario.
+- `.codex/agents/hdu-calidad.toml` — Revisor de criterios y calidad.
+- `.codex/agents/hdu-tecnico.toml` — Revisor técnico bancario.
+- `.codex/agents/hdu-integrador.toml` — Integrador y evaluador.
 
-Leer estas cuatro fichas antes de iniciar una evaluación. Las tres primeras definen las revisiones paralelas; la cuarta define la consolidación.
+Leer estos cuatro perfiles antes de iniciar una evaluación. Las instrucciones completas de cada rol residen en su perfil Codex. Las tres primeras definen las revisiones paralelas; la cuarta define la consolidación.
 
 ### Base de conocimiento
 
@@ -40,9 +40,19 @@ Coordinar la evaluación de una HDU bancaria con cuatro agentes: analista de neg
 - El integrador debe usar capacidad igual o comparable a la del orquestador, porque consolida revisiones, contradicciones y bloqueos. Si el runtime no la dispone, escala al orquestador los casos que no pueda resolver con evidencia.
 - Estas fichas describen funciones y no configuran modelos. El runtime selecciona y asigna los modelos; no se fija aquí un proveedor, nombre de modelo, precio ni latencia.
 
+### Configuración de agentes en Codex
+
+Cuando la evaluación se ejecute con un runtime Codex que cargue agentes personalizados del proyecto, usar los perfiles de `.codex/agents/`:
+
+- `hdu-negocio.toml`, `hdu-calidad.toml` y `hdu-tecnico.toml` asignan `gpt-5.6-luna` con esfuerzo de razonamiento según el alcance.
+- `hdu-integrador.toml` no fija un modelo; hereda el del coordinador y usa esfuerzo alto.
+- Al delegar, seleccionar los tipos `hdu-negocio`, `hdu-calidad`, `hdu-tecnico` y `hdu-integrador` explícitamente. Registrar el modelo realmente resuelto por el runtime en cada evento; no inferirlo de esta configuración.
+- Si el runtime no reconoce agentes personalizados o el modelo indicado no está disponible, dejar que los revisores hereden el modelo del coordinador y registrar la limitación. No afirmar que hubo optimización de modelo.
+- `.codex/config.toml` habilita la delegación multiagente y permite tres agentes en paralelo, suficientes para las revisiones de negocio, calidad y técnica. La integración se ejecuta después.
+
 ## Controles obligatorios de ejecución
 
-Toda implementación debe registrar la actividad de la evaluación según [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). El registro se guarda como documento JSON UTF-8 con extensión `.json`, en español y conforme al esquema de [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). Incluye eventos y referencias a fuentes suficientes para reconstruir el resultado, incluido `modelo_id` en cada evento atribuido a un agente; redacta secretos y datos personales/financieros antes de serializar. No se registra chain-of-thought.
+Toda implementación debe registrar la actividad de la evaluación según [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). El registro se guarda como documento JSON UTF-8 con extensión `.json`, en español y conforme al esquema de [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). Incluye eventos y referencias a fuentes suficientes para reconstruir el resultado, además de `modelo_id`, `esfuerzo_razonamiento` e `instrucciones_desarrollador` en español para cada evento atribuido a un agente. Registra un resumen de instrucciones y la referencia a la ficha; no vuelques el prompt completo. Redacta secretos y datos personales/financieros antes de serializar. No se registra chain-of-thought.
 
 ## Entrada
 

@@ -1,6 +1,8 @@
 # Evaluador multiagente de HDU
 
-Diseño inicial de un sistema que revisa una Historia de Usuario (HDU) desde los puntos de vista de negocio y técnico, y entrega un informe consolidado, legible y trazable.
+**Trabajo final del curso _Advanced Prompt Engineering for Generative AI_, impartido por la Universidad Adolfo Ibáñez.**
+
+Diseño de un sistema multiagente que revisa una Historia de Usuario (HDU) desde los puntos de vista de negocio y técnico, y entrega un informe consolidado, legible y trazable.
 
 ## Objetivo
 
@@ -10,7 +12,7 @@ Recibir una HDU y su contexto, detectar vacíos o riesgos antes de que llegue a 
 
 Este proyecto se basa en Bci (Banco de Crédito e Inversiones). La información corporativa pública describe a Bci como una corporación de soluciones financieras, con propósito de “atrevernos a hacer una diferencia”, visión orientada a innovación, cercanía y experiencia de clientes, y valores de integridad, respeto y excelencia. La Memoria Integrada 2024 también destaca eficiencia operacional, innovación tecnológica, administración prudente de riesgos y estándares éticos. Bci presenta ofertas para personas y empresas, con necesidades y experiencias de canal distintas.
 
-Este contexto puede ayudar al agente de negocio a formular preguntas sobre valor para el cliente, experiencia, eficiencia y riesgos. Es orientación institucional, no una regla de aceptación: no permite inferir políticas internas, requisitos regulatorios aplicables, métricas, prioridades de producto ni controles técnicos. Para esos criterios hacen falta fuentes internas aprobadas y vigentes.
+Este contexto orienta al agente de negocio al evaluar valor para el cliente, experiencia, eficiencia y riesgos. Los cinco documentos de `conocimiento_agentes/` son la base de conocimiento organizacional que usan los agentes junto con este contexto institucional.
 
 Fuentes públicas consultadas el 21 de diciembre de 2026:
 
@@ -28,15 +30,15 @@ Fuentes públicas consultadas el 21 de diciembre de 2026:
 | 3. Revisor técnico | Viabilidad y arquitectura | Sistemas y datos afectados, integraciones, seguridad, privacidad, rendimiento, observabilidad, migraciones, compatibilidad, deuda técnica y dependencias | Riesgos técnicos, impactos, preguntas y supuestos técnicos |
 | 4. Integrador y evaluador | Consistencia global | Contrasta los resultados de los otros tres agentes, elimina duplicados, detecta conflictos, calcula estado por indicador y redacta recomendación e informe | Informe final, semáforo, bloqueos y próximos pasos |
 
-El integrador no debe inventar evidencia. Si los revisores discrepan, presenta la discrepancia y solicita resolución humana. El sistema debe conservar qué agente produjo cada hallazgo y qué fragmento de entrada lo sustenta.
+El integrador no debe inventar evidencia. Si los revisores discrepan, presenta la discrepancia como punto de resolución en el informe. El sistema conserva qué agente produjo cada hallazgo y qué fragmento de la HDU o de la base de conocimiento lo sustenta.
 
 ## Flujo
 
-1. **Preparar entrada:** recibir la HDU, identificador, producto/equipo y documentos de contexto disponibles. Registrar versiones o fechas de las fuentes.
-2. **Comprobar suficiencia:** verificar que hay una historia que evaluar. Marcar como “Información insuficiente” si falta contexto esencial; no inferir requisitos como si fueran hechos.
-3. **Revisión paralela:** los agentes 1, 2 y 3 revisan la misma entrada y devuelven hallazgos estructurados con evidencia, impacto, severidad y preguntas abiertas.
-4. **Consolidar:** el agente 4 agrupa duplicados, resuelve etiquetas, identifica contradicciones y calcula indicadores. Un hallazgo crítico sin resolver no puede desaparecer por agregación.
-5. **Emitir informe:** generar Markdown legible y, opcionalmente, JSON para integraciones. Incluir fecha, versión de la HDU, fuentes utilizadas y limitaciones.
+1. **Preparar entrada:** recibir la HDU, identificador, producto/equipo y documentos de contexto. Registrar versiones o fechas de las fuentes.
+2. **Cargar conocimiento:** los agentes consultan los materiales asignados en `conocimiento_agentes/` como base de referencia para evaluar la HDU.
+3. **Revisión paralela:** los agentes 1, 2 y 3 revisan la misma entrada y devuelven hallazgos estructurados con evidencia, impacto, severidad y preguntas de aclaración cuando la HDU tenga vacíos.
+4. **Consolidar:** el agente 4 agrupa duplicados, detecta contradicciones y calcula indicadores. Un hallazgo crítico sin resolver no puede desaparecer por agregación.
+5. **Emitir informe:** generar Markdown legible y, opcionalmente, JSON para integraciones. Incluir fecha, versión de la HDU, fuentes consultadas y limitaciones detectadas.
 6. **Revisión humana:** negocio/PO acepta, corrige o rechaza observaciones. Guardar la resolución para mejorar criterios y medir falsos positivos.
 
 ## Indicadores y semáforo
@@ -127,17 +129,17 @@ Estados internos: `pass`, `partial`, `fail`, `not_evaluable`, `not_applicable`. 
 
 El informe debe ser fácil de leer sin depender del color: cada estado lleva texto/emoji y descripción. Para una salida HTML o PDF, mantener contraste accesible y usar iconos/etiquetas además del color.
 
-## Conocimiento que conviene proporcionar
+## Base de conocimiento de los agentes
 
-Para que la evaluación refleje tus reglas reales, sería útil cargar estos materiales versionados y con dueño:
+Los agentes toman estos cinco materiales como fuente de referencia para sus evaluaciones:
 
-1. **Plantilla y estándar de HDU:** campos obligatorios, criterios aceptables y convenciones (incluido si “HDU” en tu organización tiene otro significado).
+1. **Plantilla y estándar de HDU:** campos obligatorios, criterios aceptables y convenciones vigentes para las HDU de Bci.
 2. **Criterios de aceptación/Definition of Ready:** qué condiciones hacen que una historia esté lista y cuáles son bloqueantes.
 3. **Arquitectura y catálogo de sistemas:** diagramas, APIs, fuentes de verdad, restricciones y dependencias conocidas.
 4. **Estándares no funcionales:** seguridad, privacidad, rendimiento, disponibilidad, accesibilidad y observabilidad que aplican al producto.
 5. **Casos calibrados:** HDU históricas aceptadas/rechazadas y la razón, con datos sensibles eliminados.
 
-Cada fragmento recuperado para un agente debería incluir título, versión/fecha, dueño, sección/página y texto fuente. Priorizar recuperación de fragmentos relevantes sobre pegar un corpus completo en cada prompt. Definir acceso por agente: negocio necesita la HDU y sus reglas de negocio; calidad necesita plantilla y Definition of Ready; técnico necesita arquitectura y estándares; integrador necesita la matriz de indicadores y reglas de decisión.
+Los fragmentos consultados conservan título, versión/fecha, dueño, sección/página y texto fuente. Cada agente recupera el material pertinente a su función: negocio consulta la plantilla HDU y Definition of Ready; calidad consulta la plantilla HDU, Definition of Ready y casos calibrados; técnico consulta arquitectura y estándares no funcionales; integrador consulta los cinco materiales y aplica los indicadores y reglas de recomendación de este README.
 
 Los cinco materiales de referencia están disponibles en [`conocimiento_agentes/`](conocimiento_agentes/README.md).
 
@@ -150,6 +152,3 @@ Los cinco materiales de referencia están disponibles en [`conocimiento_agentes/
 - Registrar versión de prompts, fuentes consultadas y decisiones humanas para auditoría y calibración.
 - Evitar incluir secretos o datos personales innecesarios en la entrada y el informe.
 
-## Próxima decisión de diseño
-
-Antes de implementar, conviene acordar el significado de “lista”: si el objetivo es preparar refinamiento, iniciar desarrollo o aprobar una entrega; y cuáles indicadores son bloqueantes para cada etapa. El diseño anterior usa “lista para refinamiento/desarrollo” como recomendación preliminar configurable.

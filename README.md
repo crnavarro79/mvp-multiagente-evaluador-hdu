@@ -1,4 +1,4 @@
-# Evaluador multiagente de HDU
+# mvp-multiagente
 
 **Trabajo final del curso _Advanced Prompt Engineering for Generative AI_, impartido por la Universidad Adolfo Ibáñez.**
 
@@ -42,7 +42,7 @@ El registro de auditoría JSON en archivo `.json` está especificado en [`docs/g
 
 ## Cómo ejecutar una evaluación en Codex
 
-1. Abre Codex en la carpeta raíz de este proyecto (`poc-multiagente-trabajo`) y agrega la carpeta completa al contexto. Así estarán disponibles `coordinador.md`, las fichas de `subagentes/`, los materiales de `base_conocimiento/` y las reglas de `docs/`.
+1. Abre Codex en la carpeta raíz del proyecto y agrega la carpeta completa al contexto. Así estarán disponibles `coordinador.md`, las fichas de `subagentes/`, los materiales de `base_conocimiento/` y las reglas de `docs/`.
 2. Adjunta al mensaje la HDU completa como archivo Markdown (`.md`). También puedes pegar el texto completo en el mensaje si no tienes un archivo. Indica el ID de la HDU si no aparece claramente en el documento.
 3. Usa un prompt de ejecución como este:
 
@@ -130,5 +130,6 @@ Los cinco materiales de referencia están disponibles en [`base_conocimiento/`](
 - Mantener umbrales y políticas en configuración versionada, no enterrados en prompts.
 - Registrar versión de prompts, fuentes consultadas y decisiones humanas para auditoría y calibración.
 - Evitar incluir secretos o datos personales innecesarios en la entrada y el informe.
+
 
 

@@ -14,7 +14,7 @@ Las HDU pueden corresponder a distintos segmentos y canales: banca personas, pym
 
 El evaluador usa este contexto para clasificar la HDU y dirigir la revisión a los impactos pertinentes. No debe asumir que una regla de un segmento o producto aplica a otro: usa la HDU y los materiales de `base_conocimiento/` para confirmar el contexto específico.
 
-## Agentes propuestos
+## Roles y responsabilidades
 
 | Agente | Perspectiva | Qué revisa | Salida principal |
 |---|---|---|---|
@@ -30,9 +30,9 @@ El integrador no debe inventar evidencia. Si los revisores discrepan, presenta l
 1. **Preparar entrada:** recibir la HDU, identificador, producto/equipo y documentos de contexto. Registrar versiones o fechas de las fuentes.
 2. **Cargar conocimiento:** los agentes consultan los materiales asignados en `base_conocimiento/` como base de referencia para evaluar la HDU.
 3. **Revisión paralela:** los agentes 1, 2 y 3 revisan la misma entrada y devuelven hallazgos estructurados con evidencia, impacto, severidad y preguntas de aclaración cuando la HDU tenga vacíos.
-4. **Consolidar:** el agente 4 agrupa duplicados, detecta contradicciones y calcula indicadores. Un hallazgo crítico sin resolver no puede desaparecer por agregación.
+4. **Consolidar:** el agente 4 agrupa duplicados, detecta contradicciones y resuelve el estado de cada indicador. Un hallazgo crítico sin resolver no puede desaparecer por agregación.
 5. **Emitir informe:** generar el PDF legible definido por el coordinador. Incluir fecha, versión de la HDU, fuentes consultadas y limitaciones detectadas.
-6. **Revisión humana:** negocio/PO acepta, corrige o rechaza observaciones. Guardar la resolución para mejorar criterios y medir falsos positivos.
+6. **Revisión humana:** negocio/PO valida, corrige o rechaza observaciones. La especificación actual no define una función de persistencia de estas decisiones; si se requiere guardar resoluciones para calibración, debe incorporarse al runtime.
 
 ## Estructura del sistema
 
@@ -49,84 +49,52 @@ Evaluar cada indicador con uno de estos estados, acompañado siempre de una expl
 - 🔴 **No cumple / bloqueante:** falta un elemento esencial, hay contradicción o riesgo alto que impide considerar la HDU lista.
 - ⚪ **No evaluable:** faltan datos o el indicador no aplica; explicar cuál de las dos condiciones se cumple.
 
-Indicadores sugeridos:
+Los indicadores canónicos están definidos en [`coordinador.md`](coordinador.md):
 
-1. **Valor de negocio:** problema/necesidad y resultado esperado identificables.
-2. **Usuario y alcance:** actor, alcance y exclusiones comprensibles.
-3. **Reglas y dependencias:** reglas relevantes, dependencias y supuestos explicitados.
-4. **Criterios de aceptación:** observables, verificables y consistentes con la historia.
-5. **Casos alternos y errores:** excepciones y límites relevantes contemplados.
-6. **Viabilidad técnica:** impacto y dependencias técnicas suficientemente conocidos.
-7. **Seguridad y datos:** tratamiento de datos, permisos y privacidad evaluados según aplique.
-8. **Operación y calidad:** rendimiento, disponibilidad, observabilidad y soporte evaluados según aplique.
+1. Valor y objetivo de negocio.
+2. Usuario, segmento, canal y alcance.
+3. Reglas, permisos y dependencias.
+4. Criterios verificables.
+5. Flujos alternos, estados y errores.
+6. Viabilidad técnica y contratos.
+7. Seguridad, identidad y tratamiento de datos.
+8. Operación, rendimiento y resiliencia.
 
 ### Regla de recomendación
 
 - **Lista para refinamiento/desarrollo:** no hay indicadores rojos y no hay preguntas críticas sin responder.
-- **Lista con observaciones:** no hay bloqueos rojos, pero existen estados amarillos que el equipo acepta explícitamente.
+- **Lista con observaciones:** no hay indicadores rojos y el equipo puede resolver los amarillos durante refinamiento.
 - **No lista:** existe al menos un rojo o una pregunta crítica sin resolver.
-- **Evaluación incompleta:** demasiados indicadores no evaluables para emitir una recomendación confiable.
+- **Evaluación incompleta:** faltan datos para evaluar una parte sustancial de los indicadores.
 
-No usar un promedio para ocultar bloqueos. Se puede mostrar un porcentaje de cumplimiento informativo, pero el estado general lo determinan los bloqueos y la suficiencia de evidencia.
+No calcular el resultado por promedio. Un indicador rojo no se compensa con verdes; el resultado global depende de los bloqueos y de que exista evidencia suficiente.
 
 ## Contrato de salida de cada agente
 
-Cada revisión debe devolver datos equivalentes a:
+Cada revisión debe devolver los campos definidos en el contrato YAML de [`coordinador.md`](coordinador.md): `agent_id`, `summary`, `findings` y `questions`. Cada hallazgo incluye indicador, estado, severidad, resumen, evidencia, fuente, impacto, pregunta y recomendación. Un ejemplo abreviado:
 
-```json
-{
-  "agent": "revisor_tecnico",
-  "findings": [
-    {
-      "indicator": "viabilidad_tecnica",
-      "status": "partial",
-      "severity": "medium",
-      "summary": "No se identifica el sistema fuente del dato.",
-      "evidence": "Texto o referencia exacta de la HDU/contexto, si existe.",
-      "question": "¿Qué sistema es la fuente de verdad?",
-      "assumption": null,
-      "recommendation": "Aclarar el sistema y la dependencia antes de estimar."
-    }
-  ]
-}
+```yaml
+agent_id: tecnico
+summary: Falta identificar una dependencia relevante.
+findings:
+  - indicator: viabilidad_tecnica_y_contratos
+    status: partial
+    severity: medium
+    summary: No se identifica el sistema fuente del dato.
+    evidence: Texto o referencia verificable de la HDU/contexto.
+    source: HDU o nombre del documento/sección usado
+    impact: La fuente no se puede validar antes de estimar.
+    question: ¿Qué sistema es la fuente de verdad?
+    recommendation: Aclarar el sistema y la dependencia antes de estimar.
+questions:
+  - ¿Qué sistema es la fuente de verdad?
 ```
 
-Estados internos: `pass`, `partial`, `fail`, `not_evaluable`, `not_applicable`. Severidad: `low`, `medium`, `high`, `critical`. El informe traduce esos valores a etiquetas y colores. Si no existe evidencia textual, usar `evidence: null` y decirlo; nunca fabricar citas.
+Estados internos: `pass`, `partial`, `fail`, `not_evaluable`, `not_applicable`. Severidad: `low`, `medium`, `high`, `critical`. El informe traduce esos valores a etiquetas e iconos accesibles. Si no existe evidencia textual, usar `evidence: null`; nunca fabricar citas.
 
-## Formato del informe final
+## Informe final
 
-```markdown
-# Evaluación de HDU: <ID / título>
-**Resultado:** 🔴 No lista
-**Fecha:** <fecha> · **Versión evaluada:** <versión>
-
-## Resumen ejecutivo
-<Qué está bien, qué bloquea y decisión recomendada en lenguaje claro.>
-
-## Indicadores
-| Estado | Indicador | Evaluación | Evidencia / acción requerida |
-|---|---|---|---|
-| 🟢 | Valor de negocio | ... | ... |
-| 🟡 | Criterios de aceptación | ... | ... |
-| 🔴 | Seguridad y datos | ... | ... |
-| ⚪ | Operación y calidad | No evaluable | Falta ... |
-
-## Bloqueos
-1. <Hallazgo, impacto y pregunta o cambio requerido.>
-
-## Observaciones por perspectiva
-### Negocio
-### Criterios y calidad
-### Técnica
-
-## Preguntas abiertas
-| Prioridad | Pregunta | Responsable sugerido |
-
-## Supuestos y limitaciones
-<Fuentes consultadas, material faltante y supuestos explícitos.>
-```
-
-El informe debe ser fácil de leer sin depender del color: cada estado lleva texto/emoji y descripción. Para una salida HTML o PDF, mantener contraste accesible y usar iconos/etiquetas además del color.
+La plantilla canónica, las secciones requeridas y los requisitos de paginación están en [`coordinador.md`](coordinador.md). El entregable de evaluación es PDF; la estructura Markdown de la plantilla no sustituye ese formato. Cada semáforo debe seguir siendo legible sin depender solo del color.
 
 ## Base de conocimiento de los agentes
 
@@ -150,4 +118,5 @@ Los cinco materiales de referencia están disponibles en [`base_conocimiento/`](
 - Mantener umbrales y políticas en configuración versionada, no enterrados en prompts.
 - Registrar versión de prompts, fuentes consultadas y decisiones humanas para auditoría y calibración.
 - Evitar incluir secretos o datos personales innecesarios en la entrada y el informe.
+
 

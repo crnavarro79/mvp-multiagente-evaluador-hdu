@@ -2,7 +2,7 @@
 
 **Trabajo final del curso _Advanced Prompt Engineering for Generative AI_, impartido por la Universidad Adolfo Ibáñez.**
 
-Diseño de un sistema multiagente para evaluar Historias de Usuario (HDU) de productos y canales bancarios de Bci desde las perspectivas de negocio, calidad y tecnología, y generar un informe consolidado, legible y trazable.
+Diseño de un sistema multiagente para evaluar Historias de Usuario (HDU) de productos y canales bancarios de Bci desde las perspectivas de negocio, calidad y tecnología, y generar un informe consolidado, legible y trazable en PDF.
 
 ## Objetivo
 
@@ -12,7 +12,7 @@ Recibir una HDU y su contexto, detectar vacíos o riesgos antes de que llegue a 
 
 Las HDU pueden corresponder a distintos segmentos y canales: banca personas, pymes y empresas/corporativa, además de experiencias digitales web y móvil. El dominio incluye servicios como cuentas, tarjetas, pagos y transferencias, créditos, inversiones y servicios financieros para empresas. El canal, el perfil del cliente, el producto y los sistemas implicados cambian las reglas, los permisos, los datos y los criterios de aceptación relevantes. Este contexto se basa en las páginas de [Bci Personas](https://www.bci.cl/personas), [Bci Pyme](https://www.bci.cl/pyme) y [Bci Empresas](https://www.bci.cl/empresas/nosotros).
 
-El evaluador usa este contexto para clasificar la HDU y dirigir la revisión a los impactos pertinentes. No debe asumir que una regla de un segmento o producto aplica a otro: usa la HDU y los materiales de `conocimiento_agentes/` para confirmar el contexto específico.
+El evaluador usa este contexto para clasificar la HDU y dirigir la revisión a los impactos pertinentes. No debe asumir que una regla de un segmento o producto aplica a otro: usa la HDU y los materiales de `base_conocimiento/` para confirmar el contexto específico.
 
 ## Agentes propuestos
 
@@ -28,11 +28,17 @@ El integrador no debe inventar evidencia. Si los revisores discrepan, presenta l
 ## Flujo
 
 1. **Preparar entrada:** recibir la HDU, identificador, producto/equipo y documentos de contexto. Registrar versiones o fechas de las fuentes.
-2. **Cargar conocimiento:** los agentes consultan los materiales asignados en `conocimiento_agentes/` como base de referencia para evaluar la HDU.
+2. **Cargar conocimiento:** los agentes consultan los materiales asignados en `base_conocimiento/` como base de referencia para evaluar la HDU.
 3. **Revisión paralela:** los agentes 1, 2 y 3 revisan la misma entrada y devuelven hallazgos estructurados con evidencia, impacto, severidad y preguntas de aclaración cuando la HDU tenga vacíos.
 4. **Consolidar:** el agente 4 agrupa duplicados, detecta contradicciones y calcula indicadores. Un hallazgo crítico sin resolver no puede desaparecer por agregación.
-5. **Emitir informe:** generar Markdown legible y, opcionalmente, JSON para integraciones. Incluir fecha, versión de la HDU, fuentes consultadas y limitaciones detectadas.
+5. **Emitir informe:** generar el PDF legible definido por el coordinador. Incluir fecha, versión de la HDU, fuentes consultadas y limitaciones detectadas.
 6. **Revisión humana:** negocio/PO acepta, corrige o rechaza observaciones. Guardar la resolución para mejorar criterios y medir falsos positivos.
+
+## Estructura del sistema
+
+La especificación del sistema está organizada completamente en Markdown. El [coordinador](coordinador.md) define el flujo, el contrato de revisión y el informe final en PDF. Las cuatro fichas individuales están en [`subagentes/`](subagentes/), y la estructura general en [`docs/architecture.md`](docs/architecture.md).
+
+El registro de auditoría JSON en archivo `.json` está especificado en [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). El repositorio contiene la especificación documental; la futura aplicación deberá implementar y conectar el registro antes de considerarlo operativo.
 
 ## Indicadores y semáforo
 
@@ -134,9 +140,9 @@ Los agentes toman estos cinco materiales como fuente de referencia para sus eval
 
 Los fragmentos consultados conservan título, versión/fecha, dueño, sección/página y texto fuente. Cada agente recupera el material pertinente a su función: negocio consulta la plantilla HDU y Definition of Ready; calidad consulta la plantilla HDU, Definition of Ready y casos calibrados; técnico consulta arquitectura y estándares no funcionales; integrador consulta los cinco materiales y aplica los indicadores y reglas de recomendación de este README.
 
-Los cinco materiales de referencia están disponibles en [`conocimiento_agentes/`](conocimiento_agentes/README.md).
+Los cinco materiales de referencia están disponibles en [`base_conocimiento/`](base_conocimiento/README.md).
 
-## Controles de calidad del sistema
+## Prácticas de calidad del sistema
 
 - Separar hechos de la HDU, reglas del conocimiento organizacional e inferencias del agente.
 - Pedir que cada hallazgo cite texto de entrada o fuente de conocimiento identificable.

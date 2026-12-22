@@ -87,14 +87,14 @@ Guardar scripts auxiliares y renders de revisión en `tmp/`. Guardar los entrega
 ## Semáforo
 
 - 🟢 **Cumple:** evidencia suficiente y sin brecha material.
-- 🟡 **Parcial / revisar:** falta precisión o existe una brecha acotada.
+- 🟡 **Cumple parcial:** la capacidad cumple parcialmente; falta precisión o existe una brecha acotada. Registrar los temas pendientes como observaciones con acción y responsable sugerido para revisarlos durante refinamiento. No equivale a cumplimiento pleno.
 - 🔴 **No cumple / bloqueante:** contradicción, riesgo alto o requisito esencial ausente.
 - ⚪ **No evaluable:** no hay información suficiente para decidir o el indicador no aplica. Indicar cuál condición corresponde.
 
 ## Regla de resultado global
 
 - **Lista para refinamiento/desarrollo:** no hay indicadores rojos ni preguntas críticas sin resolver.
-- **Lista con observaciones:** no hay rojos y el equipo puede atender los amarillos durante refinamiento.
+- **Lista con observaciones:** no hay rojos ni preguntas críticas sin resolver; los temas amarillos quedan registrados como observaciones para revisión durante refinamiento.
 - **No lista:** hay al menos un rojo o una pregunta crítica sin resolver.
 - **Evaluación incompleta:** faltan datos para evaluar una parte sustancial de los indicadores.
 
@@ -122,6 +122,8 @@ questions:
 ```
 
 Cada hallazgo debe citar evidencia de la HDU o de una fuente de conocimiento. `status` expresa la evaluación del indicador; `severity` expresa el impacto si no se resuelve. No se marca “Cumple” cuando falta información necesaria.
+
+En el informe, el estado interno `partial` se presenta como **🟡 Cumple parcial**, con la brecha y una observación que indique la acción y el responsable sugerido para revisar el tema durante refinamiento. No equivale a cumplimiento pleno.
 
 ## Reglas de integración
 

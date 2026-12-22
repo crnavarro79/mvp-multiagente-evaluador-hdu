@@ -43,7 +43,6 @@ graph TD
 - ¿La llamada es síncrona o asíncrona? ¿Qué pasa ante timeout, indisponibilidad, duplicados o respuestas parciales?
 - ¿Qué identidad, permisos y datos atraviesan frontend, Gateway, BFF y servicios? ¿Se evita confiar en autorización hecha solo en cliente?
 - ¿Cómo se versionan y despliegan Shell, remotes, BFF y servicios para conservar compatibilidad?
-- ¿Qué caché aplica en CDN/Gateway/BFF y cómo se invalida información mutable o sensible?
 - ¿Qué requisitos de carga, latencia, observabilidad, accesibilidad y operación aplican al recorrido completo?
 - ¿Qué sistema central es fuente de verdad y qué restricciones impone el tercero o core?
 

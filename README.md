@@ -57,7 +57,7 @@ Evalúa la hdu adjunta siguiendo `AGENTS.md`.
 Evaluar cada indicador con uno de estos estados, acompañado siempre de una explicación y evidencia:
 
 - 🟢 **Cumple:** hay evidencia suficiente y no se detectó una brecha material.
-- 🟡 **Parcial / revisar:** hay una brecha acotada, ambigüedad o supuesto que requiere aclaración.
+- 🟡 **Cumple parcial:** hay una brecha acotada, ambigüedad o supuesto que requiere aclaración. Registrar cada tema amarillo como observación con acción y responsable sugerido para revisarlo durante refinamiento; no equivale a cumplimiento pleno.
 - 🔴 **No cumple / bloqueante:** falta un elemento esencial, hay contradicción o riesgo alto que impide considerar la HDU lista.
 - ⚪ **No evaluable:** faltan datos o el indicador no aplica; explicar cuál de las dos condiciones se cumple.
 
@@ -75,7 +75,7 @@ Los indicadores canónicos están definidos en [`docs/especificaciones.md`](docs
 ### Regla de recomendación
 
 - **Lista para refinamiento/desarrollo:** no hay indicadores rojos y no hay preguntas críticas sin responder.
-- **Lista con observaciones:** no hay indicadores rojos y el equipo puede resolver los amarillos durante refinamiento.
+- **Lista con observaciones:** no hay indicadores rojos ni preguntas críticas sin resolver; los temas amarillos quedan registrados como observaciones para revisión durante refinamiento.
 - **No lista:** existe al menos un rojo o una pregunta crítica sin resolver.
 - **Evaluación incompleta:** faltan datos para evaluar una parte sustancial de los indicadores.
 
@@ -102,7 +102,7 @@ questions:
   - ¿Qué sistema es la fuente de verdad?
 ```
 
-Estados internos: `pass`, `partial`, `fail`, `not_evaluable`, `not_applicable`. Severidad: `low`, `medium`, `high`, `critical`. El informe traduce esos valores a etiquetas e iconos accesibles. Si no existe evidencia textual, usar `evidence: null`; nunca fabricar citas.
+Estados internos: `pass`, `partial`, `fail`, `not_evaluable`, `not_applicable`. Severidad: `low`, `medium`, `high`, `critical`. En el informe, `partial` se presenta como **🟡 Cumple parcial** e incluye una observación con acción y responsable sugerido para revisar el tema durante refinamiento. Si no existe evidencia textual, usar `evidence: null`; nunca fabricar citas.
 
 ## Informe final
 

@@ -69,9 +69,9 @@ Si un dato no aparece, se conserva como no especificado y se presenta como pregu
 3. **Revisión paralela:** solicitar evaluaciones a negocio, calidad y técnico sobre la misma HDU.
 4. **Validar contrato:** comprobar que cada revisión contiene los campos definidos abajo. Si falta un campo, solicitar que se complete.
 5. **Integrar:** entregar al integrador la HDU, las tres revisiones y las fuentes consultadas.
-6. **Generar PDF:** el agente integrador completa la plantilla incluida en este documento y entrega el informe final como archivo PDF. El Markdown de la plantilla define la estructura y el contenido; no es el formato final de entrega.
+6. **Generar markdown:** el agente integrador completa la plantilla incluida en este documento y entrega el informe final como archivo markdown. El Markdown de la plantilla define la estructura y el contenido; no es el formato final de entrega.
 
-Guardar scripts auxiliares y renders de revisión en `tmp/`. Guardar los entregables finales de cada evaluación en `output/pdf/`.
+Guardar scripts auxiliares y renders de revisión en `tmp/`. Guardar los entregables finales de cada evaluación en `output/markdown/`.
 
 ## Indicadores de evaluación
 
@@ -173,17 +173,12 @@ Cada hallazgo debe citar evidencia de la HDU o de una fuente de conocimiento. `s
 - Limitaciones: <información no disponible, si aplica>
 ```
 
-## Requisitos de formato y paginación del PDF
+## Requisitos de formato del markdown
 
-- Usar tamaño de página A4, orientación vertical y márgenes uniformes de 2 cm.
 - Mantener una jerarquía tipográfica consistente: título del informe, secciones, subsecciones y texto de lectura.
 - Iniciar con título, ID/título de HDU, resultado global, fecha y canal/segmento. Mostrar el resumen ejecutivo antes del detalle.
 - Incluir encabezado breve con el ID de la HDU y pie de página con numeración `Página X de Y`.
-- Mantener cada fila de tabla en una sola página; repetir los encabezados de tabla cuando continúe en otra página.
-- Evitar títulos huérfanos al final de página: mantener cada título junto al párrafo o contenido que le sigue.
-- No partir bloques de hallazgos, filas de evidencia ni preguntas entre páginas. Si no caben, mover el bloque completo a la siguiente página.
 - Ajustar anchos de tabla y permitir que el texto envuelva dentro de las celdas; no reducir la letra hasta volverla difícil de leer.
-- Usar saltos de página para separar secciones solo cuando mejore la lectura. Evitar páginas vacías y grandes espacios sin contenido.
 - Mostrar texto e icono junto al color para que el semáforo siga siendo accesible y legible en escala de grises.
-- Incluir fuentes y alcance al final. El archivo debe incluir el ID de la HDU y una fecha en su nombre, por ejemplo: `evaluacion_HDU-001_2026-12-21.pdf`.
+- Incluir fuentes y alcance al final. El archivo debe incluir el ID de la HDU y una fecha en su nombre, por ejemplo: `evaluacion_HDU-001_2026-12-21.md`.
 

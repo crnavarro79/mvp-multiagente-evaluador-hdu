@@ -2,7 +2,7 @@
 
 **Trabajo final del curso _Advanced Prompt Engineering for Generative AI_, impartido por la Universidad Adolfo Ibáñez.**
 
-Diseño de un sistema multiagente para evaluar Historias de Usuario (HDU) de productos y canales bancarios de Bci desde las perspectivas de negocio, calidad y tecnología, y generar un informe consolidado, legible y trazable en PDF.
+Diseño de un sistema multiagente para evaluar Historias de Usuario (HDU) de productos bancarios de Bci, desde las perspectivas de negocio, calidad y tecnología, y generar un informe consolidado, legible y trazable en markdown.
 
 ## Objetivo
 
@@ -10,7 +10,7 @@ Recibir una HDU y su contexto, detectar vacíos o riesgos antes de que llegue a 
 
 ## Contexto bancario de Bci para las evaluaciones
 
-Las HDU pueden corresponder a distintos segmentos y canales: banca personas, pymes y empresas/corporativa, además de experiencias digitales web y móvil. El dominio incluye servicios como cuentas, tarjetas, pagos y transferencias, créditos, inversiones y servicios financieros para empresas. El canal, el perfil del cliente, el producto y los sistemas implicados cambian las reglas, los permisos, los datos y los criterios de aceptación relevantes. Este contexto se basa en las páginas de [Bci Personas](https://www.bci.cl/personas), [Bci Pyme](https://www.bci.cl/pyme) y [Bci Empresas](https://www.bci.cl/empresas/nosotros).
+Las HDU pueden corresponder a distintos segmentos y canales: banca personas, pymes y empresas, además de experiencias digitales web y móvil. El dominio incluye servicios como cuentas, tarjetas, pagos y transferencias, créditos, inversiones y servicios financieros para empresas. El canal, el perfil del cliente, el producto y los sistemas implicados cambian las reglas, los permisos, los datos y los criterios de aceptación relevantes. Este contexto se basa en las páginas de [Bci Personas](https://www.bci.cl/personas), [Bci Pyme](https://www.bci.cl/pyme) y [Bci Empresas](https://www.bci.cl/empresas/nosotros).
 
 El evaluador usa este contexto para clasificar la HDU y dirigir la revisión a los impactos pertinentes. No debe asumir que una regla de un segmento o producto aplica a otro: usa la HDU y los materiales de `base_conocimiento/` para confirmar el contexto específico.
 
@@ -31,23 +31,23 @@ El integrador no debe inventar evidencia. Si los revisores discrepan, presenta l
 2. **Cargar conocimiento:** los agentes consultan los materiales asignados en `base_conocimiento/` como base de referencia para evaluar la HDU.
 3. **Revisión paralela:** los agentes 1, 2 y 3 revisan la misma entrada y devuelven hallazgos estructurados con evidencia, impacto, severidad y preguntas de aclaración cuando la HDU tenga vacíos.
 4. **Consolidar:** el agente 4 agrupa duplicados, detecta contradicciones y resuelve el estado de cada indicador. Un hallazgo crítico sin resolver no puede desaparecer por agregación.
-5. **Emitir informe:** generar el PDF legible definido en `docs/especificaciones.md`. Incluir fecha, versión de la HDU, fuentes consultadas y limitaciones detectadas.
+5. **Emitir informe:** generar el markdown legible definido en `docs/especificaciones.md`. Incluir fecha, versión de la HDU, fuentes consultadas y limitaciones detectadas.
 6. **Revisión humana:** negocio/PO valida, corrige o rechaza observaciones. La especificación actual no define una función de persistencia de estas decisiones; si se requiere guardar resoluciones para calibración, debe incorporarse al runtime.
 
 ## Estructura del sistema
 
-La especificación del sistema y los perfiles Codex están versionados en el repositorio. [`AGENTS.md`](AGENTS.md) es la entrada de instrucciones persistentes que Codex carga para este proyecto; [`docs/especificaciones.md`](docs/especificaciones.md) contiene el proceso detallado, el contrato de revisión, las reglas de consolidación y la plantilla del informe PDF. Los cuatro perfiles de agente están en [`.codex/agents/`](.codex/agents/); la configuración multiagente del proyecto, en [`.codex/config.toml`](.codex/config.toml). La estructura general está en [`docs/estructura-multiagente.md`](docs/estructura-multiagente.md).
+La especificación del sistema y los perfiles Codex están versionados en el repositorio. [`AGENTS.md`](AGENTS.md) es la entrada de instrucciones persistentes que Codex carga para este proyecto; [`docs/especificaciones.md`](docs/especificaciones.md) contiene el proceso detallado, el contrato de revisión, las reglas de consolidación y la plantilla del informe markdown. Los cuatro perfiles de agente están en [`.codex/agents/`](.codex/agents/); la configuración multiagente del proyecto, en [`.codex/config.toml`](.codex/config.toml). La estructura general está en [`docs/estructura-multiagente.md`](docs/estructura-multiagente.md).
 
 El registro de auditoría JSON en archivo `.json`, incluido el modelo usado por cada agente, está especificado en [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). El repositorio contiene la especificación documental; la futura aplicación deberá implementar y conectar el registro antes de considerarlo operativo.
 
 ## Cómo ejecutar una evaluación en Codex
 
-1. Abre Codex en la carpeta raíz del repositorio y confía la configuración del proyecto. Codex carga `AGENTS.md`; los perfiles `.codex/agents/*.toml` y `.codex/config.toml` habilitan la delegación y fijan el límite de agentes en paralelo.
-2. Identifica la HDU que quieres evaluar. Si está en el repositorio, indica su ruta relativa; si viene de fuera, adjunta el Markdown completo. Incluye la versión o fecha si no aparece claramente en el documento.
+1. Abre Codex en la carpeta raíz del repositorio. Codex carga `AGENTS.md`; los perfiles `.codex/agents/*.toml` y `.codex/config.toml` habilitan la delegación y fijan el límite de agentes en paralelo.
+2. Adjunta la HDU en formato markdown que quieres evaluar.
 3. Solicita la evaluación. Por ejemplo:
 
 ```text
-Evalúa `hdus_ejemplos/HDU-007-pagar-cuota-credito-hipotecario.md` siguiendo `AGENTS.md` y `docs/especificaciones.md`.
+Evalúa la hdu adjunta siguiendo `AGENTS.md`.
 ```
 
 `AGENTS.md` guía el comportamiento de Codex en el repositorio y remite al proceso detallado en `docs/especificaciones.md`. La HDU indicada o adjunta es el objeto de evaluación. Los documentos describen el flujo y los formatos de salida; por sí solos no instalan ni configuran un runtime automático.
@@ -106,7 +106,7 @@ Estados internos: `pass`, `partial`, `fail`, `not_evaluable`, `not_applicable`. 
 
 ## Informe final
 
-La plantilla canónica, las secciones requeridas y los requisitos de paginación están en [`docs/especificaciones.md`](docs/especificaciones.md). El entregable de evaluación es PDF; la estructura Markdown de la plantilla no sustituye ese formato. Cada semáforo debe seguir siendo legible sin depender solo del color.
+La plantilla canónica, las secciones requeridas y los requisitos de paginación están en [`docs/especificaciones.md`](docs/especificaciones.md). El entregable de evaluación es markdown; la estructura Markdown de la plantilla no sustituye ese formato. Cada semáforo debe seguir siendo legible sin depender solo del color.
 
 ## Base de conocimiento de los agentes
 

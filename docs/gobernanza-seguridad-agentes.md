@@ -18,7 +18,7 @@ El escritor debe validar el documento al guardarlo. Las escrituras concurrentes 
 | `id_ejecucion` | cadena | Sí | Identificador aleatorio y único de una evaluación completa. No debe contener nombres, números de cliente ni otros datos personales. |
 | `eventos` | arreglo | Sí | Eventos de la ejecución, ordenados por `fecha_hora_utc`; si dos eventos comparten hora, se conserva el orden de escritura. |
 | `id_evento` | cadena | Sí | Identificador único del evento dentro de la ejecución. |
-| `tipo_evento` | cadena | Sí | Acción registrada, por ejemplo `evaluacion_iniciada`, `revision_iniciada`, `revision_finalizada`, `pdf_generado` o `evaluacion_finalizada`. |
+| `tipo_evento` | cadena | Sí | Acción registrada, por ejemplo `evaluacion_iniciada`, `revision_iniciada`, `revision_finalizada`, `markdown_generado` o `evaluacion_finalizada`. |
 | `fecha_hora_utc` | cadena RFC 3339 UTC o `null` | Sí | Instante en UTC, por ejemplo `2026-12-21T16:08:15Z`. `null` solo se acepta al migrar registros históricos sin hora disponible; nunca inventar una hora pasada. |
 | `agente_id` | cadena o `null` | Sí | Rol que produjo el evento: `coordinador`, `negocio`, `calidad`, `tecnico` o `integrador`. `null` si el evento no corresponde a un agente. |
 | `id_correlacion` | cadena | Sí | Identificador que relaciona eventos de un mismo paso o actividad. Usar el `id_ejecucion` si no se requiere una correlación más específica. |

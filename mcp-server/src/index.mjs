@@ -154,7 +154,7 @@ function renderHtml(markdownReport, hduId) {
 
 function createServer() {
   const server = new McpServer(
-    { name: 'hdu-evaluator-local', version: '0.1.0' },
+    { name: 'mcp_base_conocimientos', version: '0.1.0' },
     {
       instructions:
         'Recursos de solo lectura para la evaluación multiagente de HDU. Usa solo los recursos asignados al rol. La herramienta generate_pdf convierte el informe Markdown final consolidado a PDF y lo guarda en output/pdf; no la uses para guardar borradores ni informes sin integrar.',
@@ -233,4 +233,4 @@ function createServer() {
 }
 
 serveStdio(createServer);
-console.error('hdu-evaluator-local MCP iniciado por stdio');
+console.error('MCP Base Conocimientos iniciado por stdio');

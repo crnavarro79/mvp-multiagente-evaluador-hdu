@@ -50,7 +50,7 @@ npm install
 Set-Location ..
 ```
 
-La configuración de [`.codex/config.toml`](.codex/config.toml) conecta el servidor `hdu_local` por stdio. Confirma que su opción `cwd` apunta a la raíz donde está este checkout. Abre la carpeta como proyecto confiable en Codex y reinicia Codex; el host inicia el MCP automáticamente. Comprueba el estado con `codex mcp list` o `/mcp` en la TUI.
+La configuración de [`.codex/config.toml`](.codex/config.toml) conecta el servidor `MCP Base Conocimientos` por stdio. Confirma que su opción `cwd` apunta a la raíz donde está este checkout. Abre la carpeta como proyecto confiable en Codex y reinicia Codex; el host inicia el MCP automáticamente. Comprueba el estado con `codex mcp list` o `/mcp` en la TUI.
 
 Para revisar por separado los recursos y la herramienta, desde la raíz ejecuta:
 
@@ -82,16 +82,7 @@ Evaluar cada indicador con uno de estos estados, acompañado siempre de una expl
 - 🔴 **No cumple / bloqueante:** falta un elemento esencial, hay contradicción o riesgo alto que impide considerar la HDU lista.
 - ⚪ **No evaluable:** faltan datos o el indicador no aplica; explicar cuál de las dos condiciones se cumple.
 
-Los indicadores canónicos están definidos en [`docs/especificaciones.md`](docs/especificaciones.md):
-
-1. Valor y objetivo de negocio.
-2. Usuario, segmento, canal y alcance.
-3. Reglas, permisos y dependencias.
-4. Criterios verificables.
-5. Flujos alternos, estados y errores.
-6. Viabilidad técnica y contratos.
-7. Seguridad, identidad y tratamiento de datos.
-8. Operación, rendimiento y resiliencia.
+Los indicadores canónicos están definidos en [`docs/especificaciones.md`](docs/especificaciones.md)
 
 ### Regla de recomendación
 

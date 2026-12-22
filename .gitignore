@@ -2,9 +2,6 @@
 /logs/
 /tmp/
 /output/
-/scripts/*
-!/scripts/generar-log-evaluacion.mjs
-!/scripts/generar-log-evaluacion.test.mjs
 node_modules/
 **/node_modules/
 /mcp-server/dist/

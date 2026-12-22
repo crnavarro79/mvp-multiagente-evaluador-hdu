@@ -33,6 +33,9 @@ El microfrontend muestra detalle, selección de cuenta, resumen y resultado. `bf
 4. La cuenta de cargo debe pertenecer al cliente, estar activa y estar habilitada para pagos. El saldo disponible debe cubrir el monto total al momento de ejecutar la operación.
 5. Cada pago requiere el desafío de seguridad reforzada configurado para la operación. El servidor verifica el desafío y vuelve a validar crédito, cuota y cuenta antes de debitar.
 6. La solicitud usa `Idempotency-Key` asociada a crédito y número de cuota. Un reintento igual devuelve el resultado original; no se puede debitar dos veces la misma cuota.
+   La clave se conserva durante la conciliación para consultar el estado de una operación cuyo resultado no haya quedado confirmado.
+   `COMPLETED` es el único estado que confirma el débito y el pago. `NOT_APPLIED` confirma que no existe ninguna aplicación ni operación pendiente para esa clave y permite descartar el resultado incierto y reintentar con el mismo payload y clave.
+   `IN_PROGRESS` significa que la operación está en curso y no permite descartar ni reintentar el cargo. `UNKNOWN` significa que el estado no pudo confirmarse por una falla parcial o timeout y tampoco permite descartar ni reintentar hasta obtener un estado definitivo.
 7. El pago aceptado devuelve estado `COMPLETED`, identificador de pago, crédito enmascarado, número de cuota, monto, moneda y fecha/hora. No se incluyen credenciales ni datos financieros de otros clientes.
 8. El BFF y los servicios registran identificador de correlación, resultado y referencias técnicas necesarias, sin incluir secretos o datos personales innecesarios en logs.
 9. En el entorno de rendimiento, con 500 sesiones concurrentes sostenidas durante 15 minutos, al menos 95% de las consultas de crédito/cuota responden en menos de 800 ms y al menos 95% de las confirmaciones responden en menos de 3 segundos, sin contar el tiempo que toma al cliente completar el desafío.
@@ -103,11 +106,20 @@ El microfrontend muestra detalle, selección de cuenta, resumen y resultado. `bf
 
 ### Escenario 08: Dependencia de pagos no disponible
 
-- **Dado** que `ms-pagos` no está disponible o vence el timeout
-- **Cuando** se confirma el pago
-- **Entonces** el BFF responde `503 Service Unavailable` con código `PAYMENT_SERVICE_UNAVAILABLE` y un identificador de correlación
-- **Y** no informa el pago como exitoso sin confirmación de estado
-- **Y** el frontend indica que verifique el estado antes de volver a intentar, para evitar crear una operación duplicada
+- **Dado** que `ms-pagos` no está disponible o vence el timeout después de que el cliente confirmó el pago
+- **Y** la solicitud conserva la misma `Idempotency-Key` usada en la confirmación
+- **Cuando** la confirmación inicial no recibe una respuesta confirmada
+- **Entonces** el BFF responde `503 Service Unavailable` con código `PAYMENT_SERVICE_UNAVAILABLE`, la misma `Idempotency-Key` y un identificador de correlación
+- **Y** no informa el pago como exitoso ni permite un reintento del cargo sin verificar primero su estado
+- **Y** el frontend conserva la operación pendiente y ofrece únicamente la acción “Verificar estado”
+- **Cuando** el frontend ejecuta la acción contra `GET /personas/creditos-hipotecarios/{creditoId}/pagos-cuota/estado` con `cuotaId`, `cuentaCargoId` e `Idempotency-Key`
+- **Y** el BFF consulta `ms-pagos` usando la misma clave para obtener el estado autoritativo
+- **Entonces**, si `ms-pagos` devuelve `COMPLETED`, el BFF responde `200 OK` con `pagoId`, estado `COMPLETED` y comprobante; el frontend muestra el pago como exitoso y no ofrece volver a intentarlo
+- **O**, si `ms-pagos` confirma de forma autoritativa que no existe pago aplicado ni operación pendiente para esa clave, el BFF responde `200 OK` con estado `NOT_APPLIED`; el frontend permite descartar el resultado incierto y reintentar el mismo payload conservando la clave
+- **O**, si `ms-pagos` devuelve `IN_PROGRESS`, el BFF responde `202 Accepted` con ese estado; el frontend conserva la operación pendiente, no permite reintentar ni descartar la operación y permite volver a verificar después
+- **O**, si el estado no puede confirmarse por una falla parcial o timeout al consultar `ms-pagos`, el BFF responde `202 Accepted` con estado `UNKNOWN`; el frontend indica que el resultado aún no está confirmado y permite volver a verificar sin crear una nueva operación
+- **Y** una operación solo pasa a `NOT_APPLIED` después de la confirmación autoritativa anterior y nunca por simple vencimiento del timeout o ausencia temporal de respuesta
+- **Y** ante cualquier respuesta `UNKNOWN`, el frontend no afirma que el pago fue exitoso ni rechazado y no muestra una segunda clave de idempotencia
 
 ### Escenario 09: Cumplir objetivo de rendimiento
 

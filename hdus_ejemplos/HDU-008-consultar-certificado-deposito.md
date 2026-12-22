@@ -1,6 +1,6 @@
 # HDU-008 — Consultar el vencimiento de un depósito a plazo
 
-**Estado de preparación:** Preparada para revisión de riesgo y refinamiento; las decisiones de integración de la sección 5 deben resolverse según su impacto acordado · **Prioridad:** Media · **Versión:** 1.4 · **Fecha:** 2026-12-22  
+**Estado de preparación:** Preparada para revisión de riesgo y refinamiento; las decisiones de integración de la sección 5 deben resolverse según su impacto acordado · **Prioridad:** Media · **Versión:** 1.5 · **Fecha:** 2026-12-22  
 **Canal impactado:** Banca Personas, portal web responsivo  
 **Segmento:** Cliente persona autenticado titular de un depósito a plazo  
 **Responsable de negocio:** Product Owner Ahorro e Inversiones Personas  
@@ -30,33 +30,33 @@ El frontend muestra el estado, la fecha de vencimiento y la modalidad recibidos 
 1. El BFF obtiene la identidad del contexto de sesión validado en servidor; no usa identidad, clienteId ni titularidad enviados en parámetros o cuerpo por el navegador. El servicio dueño recibe la identidad autenticada mediante el mecanismo que establezca el contrato aprobado y solo devuelve depósitos asociados a ella. Si no puede verificar la asociación, no devuelve datos del depósito. El mecanismo de propagación sigue pendiente de contrato; la regla funcional de acceso descrita aquí es requisito de la historia.
 2. El servicio dueño es fuente autoritativa de estado, fecha de vencimiento y modalidad de renovación. El BFF conserva esos valores y el frontend no recalcula ni modifica datos. Capital y cuenta de abono están fuera del alcance y no se devuelven.
 3. El alcance funcional incluye los depósitos asociados a la identidad autenticada que estén vigentes o vencidos y excluye cancelados y productos ajenos. `ACTIVE` y `MATURED` son valores de contrato propuestos, pendientes de cotejo con el catálogo oficial. Para detalle inexistente o no asociado al usuario, el BFF devuelve el mismo `404 NOT_FOUND` y código `DEPOSIT_NOT_FOUND`, sin revelar cuál condición ocurrió.
-4. La modalidad de vencimiento se muestra como `PAYOUT_TO_ACCOUNT` (abono a cuenta) o `RENEW_PRINCIPAL` (renovación de capital), sin exponer cuenta ni monto. Estos valores son propuestos y deben cotejarse con el catálogo oficial. Si llega un valor no reconocido, se muestra “Instrucción no disponible” y no se infiere una instrucción.
+4. La modalidad de vencimiento se muestra como `PAYOUT_TO_ACCOUNT` (abono a cuenta) o `RENEW_PRINCIPAL` (renovación de capital), sin exponer cuenta ni monto. Estos valores son propuestos y deben cotejarse con el catálogo oficial. Si llega un valor no reconocido, se muestra “Instrucción no disponible” y no se infiere una instrucción. Un valor desconocido es una cadena no vacía con formato válido que no pertenece al catálogo reconocido. Un valor ausente, nulo cuando es obligatorio, de tipo incorrecto o incompatible con las reglas del contrato es inválido y se trata según la regla 11.
 5. La consulta es de solo lectura. La respuesta contiene solo identificador del depósito, estado, fecha de vencimiento y modalidad; no incluye capital, cuenta de abono ni datos de otros titulares. La consulta no realiza una operación financiera. La aplicabilidad de un desafío reforzado no se presupone y queda en decisión de Seguridad/Negocio.
 6. **Contrato propuesto de lectura:** `GET /personas/depositos-plazo?cursor={cursor}&limit={limit}` en el BFF devuelve `200 OK` con `items`, `nextCursor` y `limit`. Cada elemento contiene `depositoId`, `estado`, `fechaVencimiento` y `modalidadVencimiento`.
 7. **Contrato propuesto de detalle:** `GET /personas/depositos-plazo/{depositoId}` en el BFF devuelve `200 OK` con `depositoId`, `estado`, `fechaVencimiento` y `modalidadVencimiento`. El BFF obtiene los campos de `GET /v1/depositos-plazo` y `GET /v1/depositos-plazo/{depositoId}` de `ms-depositos-plazo`; los esquemas y permisos se formalizan en el contrato de API asociado antes de desarrollo.
 8. Las rutas de BFF propuestas responden `401 Unauthorized` para sesión ausente o vencida, `503 Service Unavailable` cuando la dependencia no puede atender la consulta, y `400 Bad Request` cuando `limit` no es entero entre 1 y 50. Las respuestas de error incluyen código funcional y `correlationId`, nunca datos financieros parciales.
 9. Estas respuestas no se almacenan en caché en CDN, Gateway, BFF ni navegador; el contrato debe especificar los encabezados que hacen cumplir esta regla. Los logs guardan solo resultado y correlación, sin datos de depósitos, identificadores de cliente ni credenciales.
-10. La medición de rendimiento queda fuera de los criterios de aceptación obligatorios de esta historia hasta que Plataforma/Operaciones defina y apruebe carga, región, ventana, punto de medición, objetivo, timeout y política de reintentos. Esa decisión no cambia los comportamientos funcionales descritos aquí.
-11. El contrato aprobado debe definir si `estado`, `fechaVencimiento` y `modalidadVencimiento` son obligatorios para cada producto devuelto. Si un campo declarado obligatorio está ausente, tiene formato inválido o contradice el estado, el BFF no presenta un detalle parcial ni inventa un valor; responde `502 Bad Gateway` con código `DEPENDENCY_RESPONSE_INVALID` y `correlationId`. El frontend informa que el detalle no está disponible e invita a reintentar.
+10. La respuesta ante indisponibilidad se verifica con el escenario 07. Los objetivos cuantificados de rendimiento y resiliencia requieren que Plataforma/Operaciones apruebe carga, región, ventana, punto de medición, objetivo, timeout y reintentos. Producto acordará el hito de resolución según el impacto antes de comprometer objetivos operativos.
+11. El contrato aprobado debe definir si `estado`, `fechaVencimiento` y `modalidadVencimiento` son obligatorios para cada producto devuelto. Si un campo declarado obligatorio está ausente, tiene tipo o formato inválido o contradice el estado, el BFF no presenta un detalle parcial ni inventa un valor; responde `502 Bad Gateway` con código `DEPENDENCY_RESPONSE_INVALID` y `correlationId`. El frontend informa que el detalle no está disponible e invita a reintentar.
 12. Una lista sin depósitos se representa con `items: []` y `nextCursor: null`; el frontend muestra un estado vacío informativo y no presenta acción de página siguiente. Esta representación forma parte del contrato propuesto y requiere ratificación en el contrato aprobado.
 
 ## 4. Criterios de aceptación (BDD / Gherkin)
 
 ### Escenario 01: Consultar depósitos propios
 
-- **Dado** que el cliente tiene una sesión válida y es titular autorizado de dos depósitos activos
+- **Dado** que el cliente tiene una sesión válida y es titular autorizado de un depósito vigente y uno vencido, además de un depósito cancelado
 - **Cuando** el frontend invoca `GET /personas/depositos-plazo?cursor=&limit=20` al BFF
 - **Y** el BFF consulta `GET /v1/depositos-plazo` en `ms-depositos-plazo` con la identidad autenticada
-- **Entonces** el BFF responde `200 OK` según el esquema propuesto, con ambos depósitos y sus campos autoritativos
-- **Y** el frontend muestra estado, vencimiento y modalidad de renovación sin transformar valores financieros
+- **Entonces** el BFF responde `200 OK` según el esquema propuesto, con los dos depósitos incluidos y sus campos autoritativos; excluye el cancelado
+- **Y** el frontend muestra cada depósito con la etiqueta “Vigente” o “Vencido”, su fecha de vencimiento y su modalidad, según los valores recibidos
 - **Y** el resultado no incluye depósitos de otro titular ni campos fuera del alcance, como capital o cuenta de abono
 
 ### Escenario 02: Listado sin depósitos
 
 - **Dado** que la consulta autorizada no encuentra depósitos que cumplan los estados incluidos
 - **Cuando** el BFF consulta la primera página
-- **Entonces** responde `200 OK` con `items: []` y `nextCursor: null`, sujeto a ratificación en el contrato aprobado
-- **Y** el frontend muestra un estado vacío que indica que no hay depósitos para consultar
+- **Entonces** responde `200 OK` con `items: []` y `nextCursor: null`, según el contrato propuesto
+- **Y** el frontend muestra “No tienes depósitos para consultar” y no muestra filas
 - **Y** no presenta error ni ofrece cargar una página siguiente
 ### Escenario 03: Consultar detalle de un depósito propio
 
@@ -89,7 +89,7 @@ El frontend muestra el estado, la fecha de vencimiento y la modalidad recibidos 
 - **Cuando** solicita el listado con `limit=0`, `limit=51` o un valor no entero
 - **Entonces** el BFF responde `400 Bad Request` con código `INVALID_PAGE_SIZE`
 - **Y** no consulta el servicio dueño
-- **Y** el frontend conserva la pantalla y presenta un error recuperable
+- **Y** el frontend conserva la pantalla, muestra “No se pudo cargar la página” y permite volver a la primera página con el límite predeterminado de 20
 
 ### Escenario 07: Servicio dueño no disponible o timeout
 
@@ -97,13 +97,13 @@ El frontend muestra el estado, la fecha de vencimiento y la modalidad recibidos 
 - **Cuando** el BFF consulta listado o detalle
 - **Entonces** responde `503 Service Unavailable` con `DEPENDENCY_UNAVAILABLE` y `correlationId`
 - **Y** no presenta datos almacenados como si fueran actuales ni una respuesta parcial
-- **Y** el frontend informa que la consulta no está disponible y permite reintentar
+- **Y** el frontend muestra “Consulta no disponible” con la acción “Reintentar” para repetir la solicitud; al recibir una respuesta válida reemplaza el mensaje por los resultados o el estado vacío
 
 ### Escenario 08: Modalidad de renovación desconocida
 
 - **Dado** que el servicio dueño devuelve un valor de modalidad no incluido en el contrato
 - **Cuando** se presenta el depósito
-- **Entonces** el BFF conserva el estado y los campos incluidos en el alcance, y registra una métrica de valor no reconocido sin datos personales
+- **Entonces** el valor es una cadena no vacía de formato válido que no figura en el catálogo reconocido, y el BFF conserva el estado y los demás campos incluidos en el alcance
 - **Y** el frontend muestra “Instrucción no disponible”
 - **Y** no interpreta el valor desconocido como abono ni como renovación
 
@@ -111,7 +111,7 @@ El frontend muestra el estado, la fecha de vencimiento y la modalidad recibidos 
 
 - **Dado** que el servicio dueño devuelve la primera página ordenada ascendentemente por `depositoId` y un cursor opaco que representa el corte de lectura y la última clave entregada
 - **Cuando** el cliente solicita la página siguiente con ese cursor y el conjunto cambia entre solicitudes
-- **Entonces** el servicio mantiene el corte de lectura inicial: depósitos añadidos después no aparecen y depósitos eliminados después no se reintroducen
+- **Entonces** el servicio mantiene el corte de lectura inicial: depósitos añadidos después no aparecen y depósitos eliminados después se omiten sin reintroducirse. El corte fija la pertenencia inicial y el orden; una eliminación posterior reduce las filas disponibles
 - **Y** el cursor es opaco para el frontend y el BFF lo reenvía sin modificar
 - **Y** el frontend compara `depositoId` y conserva una sola entrada si la respuesta repite un elemento
 - **Y** cuando `nextCursor` es `null`, no ofrece una página adicional
@@ -122,8 +122,31 @@ El frontend muestra el estado, la fecha de vencimiento y la modalidad recibidos 
 - **Cuando** el BFF adapta la respuesta
 - **Entonces** no presenta datos financieros parciales ni sustituye el campo con un valor inferido
 - **Y** responde `502 Bad Gateway` con código `DEPENDENCY_RESPONSE_INVALID` y `correlationId`
-- **Y** el frontend informa que el detalle no está disponible e invita a reintentar
+- **Y** el frontend muestra “Detalle no disponible” con la acción “Reintentar”; al recibir un detalle válido reemplaza el mensaje por sus campos
 
+
+### Escenario 11: Cursor inválido o vencido
+
+- **Dado** que el cliente tiene una sesión válida y dispone de un cursor inválido o vencido
+- **Cuando** solicita la página siguiente con ese cursor
+- **Entonces** el BFF responde `400 Bad Request` con código propuesto `INVALID_CURSOR` y `correlationId`
+- **Y** el frontend muestra “La página venció. Vuelve al inicio” con la acción “Volver al inicio”
+- **Y** al seleccionar la acción solicita la primera página sin cursor y reemplaza la lista anterior
+
+### Escenario 12: Modalidad con formato inválido
+
+- **Dado** que el contrato declara obligatoria la modalidad y el servicio devuelve un valor nulo, vacío o de tipo incorrecto
+- **Cuando** el BFF adapta la respuesta
+- **Entonces** responde `502 Bad Gateway` con `DEPENDENCY_RESPONSE_INVALID` y `correlationId`
+- **Y** el frontend muestra “Detalle no disponible” y ofrece “Reintentar” sin presentar una modalidad inferida
+
+### Escenario 13: Continuar después de una página válida
+
+- **Dado** que la página visible contiene depósitos y `nextCursor` no es nulo
+- **Cuando** el cliente selecciona “Cargar más”
+- **Entonces** el frontend solicita el cursor recibido y agrega los depósitos nuevos sin duplicar identificadores
+- **Y** si la solicitud falla conserva las filas visibles y muestra “No se pudo cargar la página” con “Reintentar”
+- **Y** si la respuesta contiene `nextCursor: null` oculta “Cargar más”
 ## 5. Preguntas y decisiones pendientes
 
 Conforme a `base_conocimiento/02_definition_of_ready.md` v1.1, la falta de contratos o políticas no bloquea automáticamente la HDU. Producto y Seguridad/Negocio deben registrar y valorar los riesgos, y decidir el hito de resolución. El requisito funcional de acceso de esta HDU sí queda definido: el servicio dueño limita resultados a la identidad autenticada; el mecanismo técnico de propagación requiere formalización.
@@ -134,6 +157,8 @@ Conforme a `base_conocimiento/02_definition_of_ready.md` v1.1, la falta de contr
 | Cotejar el catálogo oficial de estados/modalidades y decidir si el flujo de consulta requiere desafío reforzado. La regla funcional definida aquí limita resultados a depósitos asociados por el servicio dueño a la identidad autenticada. | Negocio de Inversiones / Seguridad / dueño del servicio | Puede afectar la verificación de autorización y el comportamiento de los escenarios 01, 03 y 04. | La regla funcional está en esta HDU; falta formalizar el mecanismo de identidad en contrato y cotejar catálogo. Producto/Seguridad deciden el hito según el riesgo. |
 | Confirmar los encabezados y controles técnicos que implementan la regla de no caché de respuestas en CDN, Gateway, BFF y navegador. | Seguridad / Privacidad / Plataforma | Puede afectar la vigencia de los datos; el alcance ya excluye capital y cuenta de abono. | Requisito de no caché definido en regla 9; Plataforma/Seguridad especifican su implementación. |
 | Definir carga, región, ventana, punto de medición, objetivo, timeout y reintentos para un compromiso operativo verificable. | Plataforma / Operaciones | El rendimiento y resiliencia no tienen umbrales cuantificados para planificación. | Pendiente; no forma parte de los criterios funcionales obligatorios actuales. |
+
+
 
 
 

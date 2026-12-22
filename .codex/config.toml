@@ -4,7 +4,7 @@
 enabled = true
 max_concurrent_threads_per_session = 3
 
-[mcp_servers.hdu_local]
+[mcp_servers."mcp_base_conocimientos"]
 command = "node"
 args = ["mcp-server/src/index.mjs"]
 cwd = "D:/Mis Documentos/proyectos/mvp-multiagente-evaluador-hdu"

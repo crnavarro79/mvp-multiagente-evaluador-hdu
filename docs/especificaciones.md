@@ -32,7 +32,7 @@ Si no se encuentra una ficha o material requerido en estas rutas, indicarlo en e
 
 El servidor `mcp-server/src/index.mjs` publica como recursos de solo lectura las instrucciones, la especificación, la gobernanza, los perfiles de agente y los cuatro materiales de `base_conocimiento/`. Los revisores deben consultar los recursos pertinentes cuando estén disponibles; el integrador puede consultar los cuatro materiales.
 
-El servidor también expone la herramienta `hdu_local.generate_pdf`. Esta recibe el ID de HDU y el Markdown final consolidado, y guarda un PDF paginado en `output/pdf/`. La configuración del host Codex está en `.codex/config.toml`; instrucciones para instalar y arrancar el servidor están en [`../mcp-server/README.md`](../mcp-server/README.md).
+El servidor también expone la herramienta `generate_pdf` del MCP `MCP Base Conocimientos`. Esta recibe el ID de HDU y el Markdown final consolidado, y guarda un PDF paginado en `output/pdf/`. La configuración del host Codex está en `.codex/config.toml`; instrucciones para instalar y arrancar el servidor están en [`../mcp-server/README.md`](../mcp-server/README.md).
 
 ## Misión
 
@@ -75,7 +75,7 @@ Si un dato no aparece, se conserva como no especificado y se presenta como pregu
 3. **Revisión paralela:** solicitar evaluaciones a negocio, calidad y técnico sobre la misma HDU.
 4. **Validar contrato:** comprobar que cada revisión contiene los campos definidos abajo. Si falta un campo, solicitar que se complete.
 5. **Integrar:** entregar al integrador la HDU, las tres revisiones y las fuentes consultadas.
-6. **Generar entregables:** el integrador completa esta plantilla y guarda el informe Markdown final en `output/markdown/`. Luego invoca `hdu_local.generate_pdf` con el ID de HDU y el contenido completo del Markdown; entrega también el PDF generado en `output/pdf/`. El Markdown es la fuente del informe y el PDF es su versión paginada para lectura y distribución.
+6. **Generar entregables:** el integrador completa esta plantilla y guarda el informe Markdown final en `output/markdown/`. Luego invoca `generate_pdf` del MCP `MCP Base Conocimientos` con el ID de HDU y el contenido completo del Markdown; entrega también el PDF generado en `output/pdf/`. El Markdown es la fuente del informe y el PDF es su versión paginada para lectura y distribución.
 
 Guardar scripts auxiliares y renders de revisión en `tmp/`. Guardar los entregables finales de cada evaluación en `output/markdown/` y `output/pdf/`.
 
@@ -87,8 +87,7 @@ Guardar scripts auxiliares y renders de revisión en `tmp/`. Guardar los entrega
 4. Criterios de aceptación verificables.
 5. Flujos alternos, estados y errores.
 6. Viabilidad técnica y contratos.
-7. Seguridad, identidad y tratamiento de datos.
-8. Operación, rendimiento y resiliencia.
+7. Operación, rendimiento y resiliencia.
 
 ## Semáforo
 
@@ -161,7 +160,6 @@ En el informe, el estado interno `partial` se presenta como **🟡 Cumple parcia
 | 🟢/🟡/🔴/⚪ | Criterios verificables | ... | ... |
 | 🟢/🟡/🔴/⚪ | Alternos, estados y errores | ... | ... |
 | 🟢/🟡/🔴/⚪ | Viabilidad técnica y contratos | ... | ... |
-| 🟢/🟡/🔴/⚪ | Seguridad e información | ... | ... |
 | 🟢/🟡/🔴/⚪ | Operación, rendimiento y resiliencia | ... | ... |
 
 ## Bloqueos

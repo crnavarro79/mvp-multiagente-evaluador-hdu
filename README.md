@@ -1,4 +1,4 @@
-# mvp-multiagente
+# mvp-multiagente-evaluador-hdu
 
 **Trabajo final del curso _Advanced Prompt Engineering for Generative AI_, impartido por la Universidad Adolfo Ibáñez.**
 

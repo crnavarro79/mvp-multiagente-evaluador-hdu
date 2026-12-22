@@ -1,6 +1,6 @@
 # 02. Definition of Ready
 
-**Versión:** 1.0 · **Dueño:** Equipo de producto · **Estado:** vigente
+**Versión:** 1.1 · **Dueño:** Equipo de producto · **Estado:** vigente
 
 Una HDU puede entrar a refinamiento/desarrollo cuando el equipo puede entender su objetivo, acordar cómo verificar el resultado y reconocer sus dependencias principales.
 
@@ -13,9 +13,10 @@ Una HDU puede entrar a refinamiento/desarrollo cuando el equipo puede entender s
 - [ ] Reglas de negocio conocidas enlazadas o resumidas.
 - [ ] Dependencias y sistemas implicados identificados o declarados desconocidos.
 - [ ] Riesgos de datos, permisos y privacidad revisados cuando aplique.
-- [ ] Dudas que cambian alcance, comportamiento o estimación resueltas.
-- [ ] Diseño, contenido o contrato de integración enlazado si es necesario.
 
-## Bloqueo
+## Tratamiento de decisiones de acceso y datos financieros
 
-No iniciar desarrollo si falta decidir quién puede ver datos financieros o si no existe una fuente autorizada para el saldo mostrado. El PO y el responsable de seguridad/negocio son responsables de estos criterios.
+La falta de una matriz de autorización, de una política de protección o de un contrato externo no determina por sí sola que una HDU esté bloqueada. Registrar la decisión pendiente, su responsable y el riesgo asociado. El equipo de producto, junto con Seguridad/Negocio, determina si la decisión debe cerrarse antes de refinar, estimar o desarrollar.
+
+Para información financiera, la HDU debe indicar qué fuente entrega el dato, quién puede consultarlo según la decisión de negocio vigente y cómo se protege en el recorrido. Si esos datos no están disponibles, marcarlos como no confirmados; no inferir saldos, permisos, contratos ni políticas. Un bloqueo aplica cuando la decisión pendiente impide definir un comportamiento seguro y verificable para el alcance que se pretende desarrollar.
+

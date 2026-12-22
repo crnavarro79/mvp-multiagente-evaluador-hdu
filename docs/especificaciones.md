@@ -172,9 +172,6 @@ En el informe, el estado interno `partial` se presenta como **🟡 Cumple parcia
 ### Calidad
 ### Técnica
 
-## Preguntas abiertas
-| Prioridad | Pregunta | Responsable sugerido |
-
 ## Fuentes y alcance de la revisión
 - HDU: <ID, versión/fecha>
 - Conocimiento consultado: <archivo y sección>

@@ -28,6 +28,12 @@ Asignar documentos según el rol: negocio y calidad reciben 01 y 02; técnico re
 
 Si no se encuentra una ficha o material requerido en estas rutas, indicarlo en el informe como limitación de contexto; no sustituirlo por conocimiento supuesto.
 
+### Servidor MCP local
+
+El servidor `mcp-server/src/index.mjs` publica como recursos de solo lectura las instrucciones, la especificación, la gobernanza, los perfiles de agente y los cuatro materiales de `base_conocimiento/`. Los revisores deben consultar los recursos pertinentes cuando estén disponibles; el integrador puede consultar los cuatro materiales.
+
+El servidor también expone la herramienta `hdu_local.generate_pdf`. Esta recibe el ID de HDU y el Markdown final consolidado, y guarda un PDF paginado en `output/pdf/`. La configuración del host Codex está en `.codex/config.toml`; instrucciones para instalar y arrancar el servidor están en [`../mcp-server/README.md`](../mcp-server/README.md).
+
 ## Misión
 
 Coordinar la evaluación de una HDU bancaria con cuatro agentes: analista de negocio, revisor de calidad, revisor técnico e integrador. Los tres revisores analizan la misma HDU en paralelo; el integrador reúne sus conclusiones; el coordinador organiza el flujo y entrega el informe.
@@ -51,7 +57,7 @@ Cuando la evaluación se ejecute con un runtime Codex que cargue agentes persona
 
 ## Controles obligatorios de ejecución
 
-Toda implementación debe registrar la actividad de la evaluación según [`docs/gobernanza-seguridad-agentes.md`](gobernanza-seguridad-agentes.md). El registro se guarda como documento JSON UTF-8 con extensión `.json`, en español y conforme al esquema de [`docs/gobernanza-seguridad-agentes.md`](gobernanza-seguridad-agentes.md). Incluye eventos y referencias a fuentes suficientes para reconstruir el resultado, además de `modelo_id`, `esfuerzo_razonamiento` e `instrucciones_desarrollador` en español para cada evento atribuido a un agente. Registra un resumen de instrucciones y la referencia a la ficha; no vuelques el prompt completo. Redacta secretos y datos personales/financieros antes de serializar. No se registra chain-of-thought.
+Toda implementación debe registrar la actividad de la evaluación según [`docs/gobernanza-seguridad-agentes.md`](gobernanza-seguridad-agentes.md). El registro se guarda como documento JSON UTF-8 con extensión `.json`, en español y conforme al esquema de [`docs/gobernanza-seguridad-agentes.md`](gobernanza-seguridad-agentes.md). Incluye eventos y referencias a fuentes suficientes para reconstruir el resultado, además de `modelo_id`, `esfuerzo_razonamiento` e `instrucciones_desarrollador` en español para cada evento atribuido a un agente. Registra un resumen de instrucciones y la referencia a la ficha; no vuelques el prompt completo. No se registra chain-of-thought.
 
 ## Entrada
 
@@ -69,9 +75,9 @@ Si un dato no aparece, se conserva como no especificado y se presenta como pregu
 3. **Revisión paralela:** solicitar evaluaciones a negocio, calidad y técnico sobre la misma HDU.
 4. **Validar contrato:** comprobar que cada revisión contiene los campos definidos abajo. Si falta un campo, solicitar que se complete.
 5. **Integrar:** entregar al integrador la HDU, las tres revisiones y las fuentes consultadas.
-6. **Generar markdown:** el agente integrador completa la plantilla incluida en este documento y entrega el informe final como archivo markdown. El Markdown de la plantilla define la estructura y el contenido; no es el formato final de entrega.
+6. **Generar entregables:** el integrador completa esta plantilla y guarda el informe Markdown final en `output/markdown/`. Luego invoca `hdu_local.generate_pdf` con el ID de HDU y el contenido completo del Markdown; entrega también el PDF generado en `output/pdf/`. El Markdown es la fuente del informe y el PDF es su versión paginada para lectura y distribución.
 
-Guardar scripts auxiliares y renders de revisión en `tmp/`. Guardar los entregables finales de cada evaluación en `output/markdown/`.
+Guardar scripts auxiliares y renders de revisión en `tmp/`. Guardar los entregables finales de cada evaluación en `output/markdown/` y `output/pdf/`.
 
 ## Indicadores de evaluación
 

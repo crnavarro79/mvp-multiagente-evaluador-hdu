@@ -2,7 +2,7 @@
 
 **Trabajo final del curso _Advanced Prompt Engineering for Generative AI_, impartido por la Universidad Adolfo Ibáñez.**
 
-Diseño de un sistema multiagente para evaluar Historias de Usuario (HDU) de productos bancarios de Bci, desde las perspectivas de negocio, calidad y tecnología, y generar un informe consolidado, legible y trazable en markdown.
+Sistema multiagente para evaluar Historias de Usuario (HDU) de productos bancarios de Bci, desde las perspectivas de negocio, calidad y tecnología, y generar un informe consolidado en Markdown y PDF.
 
 ## Objetivo
 
@@ -36,21 +36,42 @@ El integrador no debe inventar evidencia. Si los revisores discrepan, presenta l
 
 ## Estructura del sistema
 
-La especificación del sistema y los perfiles Codex están versionados en el repositorio. [`AGENTS.md`](AGENTS.md) es la entrada de instrucciones persistentes que Codex carga para este proyecto; [`docs/especificaciones.md`](docs/especificaciones.md) contiene el proceso detallado, el contrato de revisión, las reglas de consolidación y la plantilla del informe markdown. Los cuatro perfiles de agente están en [`.codex/agents/`](.codex/agents/); la configuración multiagente del proyecto, en [`.codex/config.toml`](.codex/config.toml). La estructura general está en [`docs/estructura-multiagente.md`](docs/estructura-multiagente.md).
+La especificación del sistema y los perfiles Codex están versionados en el repositorio. [`AGENTS.md`](AGENTS.md) es la entrada de instrucciones persistentes que Codex carga para este proyecto; [`docs/especificaciones.md`](docs/especificaciones.md) contiene el proceso detallado, el contrato de revisión, las reglas de consolidación y la plantilla del informe. Los cuatro perfiles de agente están en [`.codex/agents/`](.codex/agents/); la configuración multiagente y MCP del proyecto, en [`.codex/config.toml`](.codex/config.toml). El MCP local publica los materiales de referencia y la herramienta de generación PDF; sus instrucciones están en [`mcp-server/README.md`](mcp-server/README.md). La estructura general está en [`docs/estructura-multiagente.md`](docs/estructura-multiagente.md).
 
-El registro de auditoría JSON en archivo `.json`, incluido el modelo usado por cada agente, está especificado en [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). El repositorio contiene la especificación documental; la futura aplicación deberá implementar y conectar el registro antes de considerarlo operativo.
+El registro JSON está especificado en [`docs/gobernanza-seguridad-agentes.md`](docs/gobernanza-seguridad-agentes.md). El escritor está en `scripts/generar-log-evaluacion.mjs`. Su uso y la conexión de metadatos del runtime se describen en esa guía.
+
+## Instalar y conectar el MCP local
+
+Requiere Node.js 20 o superior. Desde PowerShell, en la raíz del repositorio:
+
+```powershell
+Set-Location mcp-server
+npm install
+Set-Location ..
+```
+
+La configuración de [`.codex/config.toml`](.codex/config.toml) conecta el servidor `hdu_local` por stdio. Confirma que su opción `cwd` apunta a la raíz donde está este checkout. Abre la carpeta como proyecto confiable en Codex y reinicia Codex; el host inicia el MCP automáticamente. Comprueba el estado con `codex mcp list` o `/mcp` en la TUI.
+
+Para revisar por separado los recursos y la herramienta, desde la raíz ejecuta:
+
+```powershell
+Set-Location mcp-server
+npm run inspect
+```
+
+En MCP Inspector, lee algunos recursos `hdu://...` y llama a `generate_pdf` con un ID y Markdown. Inspector inicia el servidor como proceso hijo; para la conexión normal con Codex no ejecutes `npm start` aparte.
 
 ## Cómo ejecutar una evaluación en Codex
 
 1. Abre Codex en la carpeta raíz del repositorio. Codex carga `AGENTS.md`; los perfiles `.codex/agents/*.toml` y `.codex/config.toml` habilitan la delegación y fijan el límite de agentes en paralelo.
 2. Adjunta la HDU en formato markdown que quieres evaluar.
-3. Solicita la evaluación. Por ejemplo:
+3. Envía el único prompt de ejecución, indicando solo cuál es la HDU:
 
 ```text
-Evalúa la hdu adjunta siguiendo `AGENTS.md`.
+Evalúa la HDU adjunta.
 ```
 
-`AGENTS.md` guía el comportamiento de Codex en el repositorio y remite al proceso detallado en `docs/especificaciones.md`. La HDU indicada o adjunta es el objeto de evaluación. Los documentos describen el flujo y los formatos de salida; por sí solos no instalan ni configuran un runtime automático.
+El prompt solo identifica la HDU. `AGENTS.md` dirige internamente el proceso: consulta `docs/especificaciones.md`, obtiene los recursos MCP pertinentes, coordina los agentes y guarda el Markdown revisado y su PDF en las carpetas configuradas. Codex actúa como host de agentes y cliente MCP; el servidor MCP entrega recursos y expone la herramienta PDF, pero no ejecuta agentes por cuenta propia.
 
 ## Indicadores y semáforo
 
@@ -106,7 +127,7 @@ Estados internos: `pass`, `partial`, `fail`, `not_evaluable`, `not_applicable`. 
 
 ## Informe final
 
-La plantilla canónica, las secciones requeridas y los requisitos de paginación están en [`docs/especificaciones.md`](docs/especificaciones.md). El entregable de evaluación es markdown; la estructura Markdown de la plantilla no sustituye ese formato. Cada semáforo debe seguir siendo legible sin depender solo del color.
+La plantilla canónica, las secciones requeridas y los requisitos de paginación están en [`docs/especificaciones.md`](docs/especificaciones.md). Cada evaluación entrega el informe fuente Markdown y su representación PDF paginada. Cada semáforo debe seguir siendo legible sin depender solo del color.
 
 ## Base de conocimiento de los agentes
 

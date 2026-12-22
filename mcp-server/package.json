@@ -1,0 +1,20 @@
+{
+  "name": "hdu-local-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Servidor MCP local para recursos del evaluador de HDU y generación de PDF",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "inspect": "npx --yes @modelcontextprotocol/inspector node src/index.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "markdown-it": "^15.2.0",
+    "puppeteer": "^26.3.0",
+    "zod": "^4.6.7"
+  }
+}

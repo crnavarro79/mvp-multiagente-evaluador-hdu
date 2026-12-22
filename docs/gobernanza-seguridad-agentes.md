@@ -82,6 +82,19 @@ El ejemplo usa datos ficticios y no debe copiarse como identificador real.
 
 La implementación del escritor debe completar `modelo_id`, `esfuerzo_razonamiento` e `instrucciones_desarrollador` para cada evento atribuido a un agente. Debe usar la asignación efectiva del runtime; las fichas del repositorio sirven como fuente cuando el runtime ha cargado esas fichas. Si el runtime no expone un valor, conservar `no_disponible` o `no_especificado` e indicar la limitación de forma sanitizada.
 
+## Uso del escritor
+
+`scripts/generar-log-evaluacion.mjs` recibe un documento JSON con `id_ejecucion` y `eventos`. En cada evento, el coordinador entrega en `runtime.modelo_id` y `runtime.esfuerzo_razonamiento` los valores efectivamente resueltos que exponga el entorno. El escritor los traslada al evento final y omite el objeto `runtime`. Si faltan, usa los valores de ausencia definidos en esta guía.
+
+Para los roles con perfil, `modelo_configurado` y `esfuerzo_configurado` muestran la configuración TOML como información adicional. Estos campos no acreditan la ejecución del modelo. Si el entorno no expone la asignación efectiva, la configuración no permite recuperar el dato real.
+
+```powershell
+node scripts/generar-log-evaluacion.mjs entrada.json logs/evaluacion_HDU-XXX_AAAA-MM-DD.json
+node --test scripts/generar-log-evaluacion.test.mjs
+```
+
+El coordinador debe reunir los eventos y realizar una sola escritura por destino. El escritor reemplaza el documento completo. La aplicación que lo invoque debe serializar las escrituras si mantiene un registro incremental.
+
 ## Fallo de auditoría
 
 Si no se puede crear o actualizar el documento JSON, o falla la redacción/validación de un evento obligatorio, detener la evaluación antes de continuar y reportar el fallo de auditoría sin incluir contenido sensible. La ubicación, cifrado, permisos, retención, respaldo e integridad se configuran en la aplicación que implementa el runtime.
